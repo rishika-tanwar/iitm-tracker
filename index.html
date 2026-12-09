@@ -1,0 +1,1478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IITM Tracker</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect x='1' y='1' width='46' height='46' rx='12' fill='%232f3a18'/%3E%3Cpath d='M10 20.5 L24 13 L38 20.5 L24 28 Z' fill='none' stroke='%23d8b45c' stroke-width='2.6' stroke-linejoin='round'/%3E%3Cpath d='M16 24 v7.5 c4.5 3.6 11.5 3.6 16 0 V24' fill='none' stroke='%23d8b45c' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M38 20.5 v8' stroke='%23d8b45c' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --p: #4f5f2a; --p2: #7a8a45; --acc: #d8b45c; --bg: #ecebdc; --card: #f8f6ec; --line: #dcd9c2; --ink: #2a2f1d;
+  --muted: #767a63; --soft: #e4e3cd; --track: #d9d7bf; --side: #2f3a18; --shadow: rgba(60,70,30,0.10);
+  --ok: #4f7f3a; --ok-bg: #dfe8cf; --warn: #a0701c; --warn-bg: #f1e4c4; --bad: #a8483a; --bad-bg: #f1dcd3;
+  --rad: 28px; --font: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif; --hfont: 'Fraunces', Georgia, serif;
+  --rail: 112px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 15px;
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+a { color: var(--p); }
+h1, h2, h3, h4 { font-family: var(--hfont); font-weight: 600; color: var(--ink); letter-spacing: -0.2px; }
+svg.i { width: 1.15em; height: 1.15em; vertical-align: -0.2em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* ── rail ── */
+.rail { position: fixed; left: 0; top: 0; bottom: 0; width: var(--rail); background: var(--side); padding: 18px 8px; overflow-y: auto;
+  display: flex; flex-direction: column; align-items: stretch; gap: 4px; z-index: 50; transition: transform .2s ease; }
+body.rail-off .rail { transform: translateX(-100%); }
+.logo { text-align: center; margin: 0 0 12px; }
+.logo-t { color: #f4efd9; font-weight: 800; font-size: 1.02rem; letter-spacing: 3px; margin-top: 8px; line-height: 1; }
+.logo-s { color: #a9b07c; font-size: 0.6rem; font-weight: 700; letter-spacing: 2.6px; text-transform: uppercase; margin-top: 3px; }
+.qa { background: var(--acc); color: #2a2f1d; border: none; border-radius: 12px; padding: 8px 4px; font-weight: 800; font-size: 0.8rem;
+  cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px; }
+.qa:hover { filter: brightness(1.05); }
+.nav { margin-top: 10px; display: flex; flex-direction: column; gap: 3px; }
+.nav button { background: transparent; border: none; border-radius: 14px; padding: 8px 4px 7px; cursor: pointer; color: #dfe3c4;
+  display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 0.76rem; font-weight: 600; letter-spacing: 0.2px; }
+.nav button svg.i { width: 24px; height: 24px; color: #c9cf9c; stroke-width: 1.8; }
+.nav button:hover { background: rgba(244,239,217,0.08); }
+.nav button.on { background: rgba(244,239,217,0.14); color: #fff; font-weight: 700; }
+.nav button.on svg.i { color: var(--acc); }
+.rail-x { margin-top: auto; background: transparent; border: 1px solid rgba(244,239,217,0.2); color: #c9cf9c; border-radius: 12px;
+  padding: 6px; cursor: pointer; font-size: 0.72rem; }
+.menu-btn { position: fixed; left: 14px; top: 14px; z-index: 40; display: none; background: var(--side); color: #f4efd9; border: none;
+  border-radius: 12px; padding: 9px 11px; cursor: pointer; }
+body.rail-off .menu-btn { display: block; }
+
+/* ── main ── */
+main { margin-left: var(--rail); padding: 26px 34px 60px; transition: margin .2s ease; }
+body.rail-off main { margin-left: 0; padding-left: 70px; }
+.wrap { max-width: 1280px; margin: 0 auto; }
+.pg-k { color: var(--muted); font-size: 0.78rem; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; margin-top: 4px; }
+.pg-h { margin: 2px 0 18px; font-size: 2.4rem; }
+.grid { display: grid; gap: 16px; }
+.g2 { grid-template-columns: 1fr 1fr; } .g3 { grid-template-columns: repeat(3, 1fr); } .g4 { grid-template-columns: repeat(4, 1fr); }
+.g-21 { grid-template-columns: 2.2fr 1fr; } .g-32 { grid-template-columns: 3fr 2fr; } .g-12 { grid-template-columns: 1fr 1.6fr; }
+.g-211 { grid-template-columns: 1fr 1fr 1.2fr; } .g-23 { grid-template-columns: 2fr 3fr; }
+@media (max-width: 1000px) { .g2, .g3, .g4, .g-21, .g-32, .g-12, .g-211, .g-23 { grid-template-columns: 1fr; } }
+
+.card { background: var(--card); border-radius: var(--rad); padding: 18px 22px; border: 1px solid var(--line); }
+.card h4 { margin: 0 0 10px; font-size: 1.2rem; }
+.sec2 { font-family: var(--hfont); font-size: 1.35rem; font-weight: 600; color: var(--ink); margin: 22px 0 12px; }
+.kpi-l { font-size: 0.76rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; }
+.big2 { font-family: var(--hfont); font-size: 2.6rem; font-weight: 600; color: var(--ink); line-height: 1.1; }
+.kpi-v { font-family: var(--hfont); font-size: 2rem; font-weight: 600; }
+.muted { color: var(--muted); font-size: 0.86rem; }
+.row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.row:last-child { border-bottom: none; }
+.chip { display: inline-block; padding: 3px 10px; border-radius: 99px; font-size: 0.76rem; font-weight: 700; margin: 2px 4px 2px 0; white-space: nowrap; }
+.chip-ok { background: var(--ok-bg); color: var(--ok); } .chip-warn { background: var(--warn-bg); color: var(--warn); }
+.chip-bad { background: var(--bad-bg); color: var(--bad); } .chip-muted { background: var(--soft); color: var(--muted); }
+.alert { border-radius: 14px; padding: 10px 14px; margin: 8px 0; font-size: 0.92rem; font-weight: 600; }
+.alert-bad { background: var(--bad-bg); color: var(--bad); } .alert-warn { background: var(--warn-bg); color: var(--warn); }
+.alert-info { background: var(--soft); color: var(--p); }
+
+/* ── form controls ── */
+label.f { display: block; font-size: 0.8rem; font-weight: 600; color: var(--muted); margin: 0 0 4px; }
+.in, select.in, textarea.in { width: 100%; background: #fbfaf3; border: 1px solid var(--line); border-radius: 12px; padding: 9px 12px;
+  outline: none; transition: border .15s, box-shadow .15s; }
+.in:focus { border-color: var(--p2); box-shadow: 0 0 0 3px rgba(122,138,69,0.18); }
+input[type=number].in { text-align: center; }
+.btn { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 9px 16px; font-weight: 700; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; color: var(--ink); }
+.btn:hover { border-color: var(--p2); }
+.btn.pri { background: var(--p); border-color: var(--p); color: #fff; }
+.btn.pri:hover { filter: brightness(1.08); }
+.btn.gold { background: var(--acc); border-color: var(--acc); color: #2a2f1d; }
+.btn.w { width: 100%; }
+.btn.sm { padding: 4px 10px; font-size: 0.82rem; border-radius: 10px; }
+.btn[disabled] { opacity: .5; cursor: default; }
+.x { background: transparent; border: none; color: var(--muted); cursor: pointer; border-radius: 8px; padding: 4px 8px; font-size: 0.95rem; }
+.x:hover { background: var(--soft); color: var(--bad); }
+.fr { display: grid; gap: 10px; margin-bottom: 10px; }
+input[type=checkbox] { accent-color: var(--p); width: 17px; height: 17px; cursor: pointer; }
+input[type=range] { width: 100%; accent-color: var(--p); }
+details.exp { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 12px 18px; margin-top: 16px; }
+details.exp summary { cursor: pointer; font-weight: 700; }
+.addbox { border: 1px dashed var(--line); border-radius: 18px; padding: 12px 14px; background: var(--bg); margin-top: 10px; }
+.bar { height: 10px; background: var(--track); border-radius: 99px; overflow: hidden; }
+.bar span { display: block; height: 100%; background: linear-gradient(90deg, var(--p), var(--acc)); border-radius: 99px; }
+.prog-t { font-size: 0.85rem; color: var(--muted); margin: 6px 0 4px; }
+
+/* subject pills */
+.pills { display: flex; gap: 12px; flex-wrap: wrap; margin: 0 0 18px; }
+.pill-b { --cc: var(--p); background: var(--card); border: 1px solid var(--line); border-left: 5px solid var(--cc); border-radius: 16px;
+  padding: 10px 20px 10px 16px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+  box-shadow: 0 2px 6px var(--shadow); transition: all .15s ease; }
+.pill-b svg.i { color: var(--cc); width: 19px; height: 19px; }
+.pill-b:hover { transform: translateY(-2px); box-shadow: 0 8px 18px var(--shadow); }
+.pill-b.on { background: var(--cc); border-color: var(--cc); color: #fbf8ec; box-shadow: 0 8px 20px var(--shadow); }
+.pill-b.on svg.i { color: #fbf8ec; }
+.seg-c { display: inline-flex; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 4px; gap: 4px; flex-wrap: wrap; }
+.seg-c button { background: transparent; border: none; border-radius: 10px; padding: 7px 14px; font-weight: 700; color: var(--muted); cursor: pointer; }
+.seg-c button.on { background: var(--p); color: #fff; }
+
+/* ── home (bento) ── */
+.hero2 { background: radial-gradient(circle at 85% 20%, #5f7032 0%, var(--p) 45%, #2f3a18 100%); border-radius: var(--rad);
+  padding: 30px 34px; display: flex; justify-content: space-between; align-items: center; min-height: 260px; position: relative; overflow: hidden; gap: 20px; }
+.hero2-k { color: #c9cf9c; font-weight: 700; font-size: 0.85rem; letter-spacing: 0.4px; }
+.hero2-t { font-family: var(--hfont); color: #f4efd9; font-size: 2.6rem; line-height: 1.08; font-weight: 600; margin: 8px 0 14px; }
+.hchip { display: inline-block; background: rgba(244,239,217,0.14); color: #f4efd9; border-radius: 10px; padding: 6px 12px;
+  font-size: 0.82rem; font-weight: 700; margin: 0 6px 6px 0; }
+.hchip.dark { background: var(--soft); color: var(--ink); }
+.hero2-sprig { position: absolute; right: 210px; top: 10px; opacity: 0.55; }
+.focusbox { background: linear-gradient(160deg, var(--p) 0%, #3b4720 100%); border-radius: var(--rad); padding: 22px 20px 18px;
+  box-shadow: 0 6px 22px var(--shadow); min-height: 260px; color: #f4efd9; display: flex; flex-direction: column; gap: 10px; }
+.focus2-h { font-family: var(--hfont); font-size: 1.6rem; font-weight: 600; }
+.focus2-s { color: #c9cf9c; font-size: 0.88rem; margin-top: -6px; }
+.focusbox .in { background: rgba(244,239,217,0.95); border-color: transparent; color: var(--ink); }
+.focusbox .btn.gold { margin-top: auto; }
+.clk { font-family: var(--hfont); font-size: 2.6rem; font-weight: 600; line-height: 1; }
+.tbox { background: var(--card); border: 1px solid var(--line); border-left: 6px solid var(--cc, var(--p)); border-radius: 18px; padding: 14px 20px;
+  display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; }
+.tbox .clk { color: var(--cc, var(--p)); }
+.tile2 { background: var(--card); border-radius: var(--rad); padding: 18px 22px; border: 1px solid var(--line); }
+.segs { display: grid; grid-template-columns: repeat(18, 1fr); gap: 4px; margin: 12px 0 10px; }
+.seg { height: 14px; border-radius: 4px; background: var(--track); } .seg.on { background: var(--p); }
+.heatrow { display: flex; gap: 10px; margin: 12px 0 6px; }
+.heat { display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--muted); font-size: 0.75rem; }
+.hd { width: 26px; height: 26px; border-radius: 8px; background: var(--track); display: block; }
+.hd.l1 { background: #c9cf9c; } .hd.l2 { background: #8f9f52; } .hd.l3 { background: var(--p); }
+.hd.today { outline: 2px solid var(--acc); outline-offset: 2px; }
+.sub2 { background: var(--card); border-radius: var(--rad) var(--rad) var(--rad) 8px; padding: 18px; border: 1px solid var(--line);
+  border-bottom: 6px solid var(--c); cursor: pointer; transition: transform .15s; }
+.sub2:hover { transform: translateY(-2px); }
+.sub2-top { display: flex; justify-content: space-between; align-items: center; }
+.sub2-ill svg { width: 54px; height: 54px; display: block; }
+.sub2-g { width: 54px; height: 54px; border-radius: 50%; background: var(--c); color: #f8f6ec; display: flex; align-items: center;
+  justify-content: center; font-family: var(--hfont); font-size: 1.7rem; font-weight: 600; }
+.sub2-n { font-family: var(--hfont); font-size: 1.2rem; font-weight: 600; margin: 12px 0 8px; }
+.sub2-bar { height: 8px; background: var(--track); border-radius: 99px; overflow: hidden; }
+.sub2-bar span { display: block; height: 100%; background: var(--c); border-radius: 99px; }
+.sub2-need { font-size: 0.85rem; color: var(--muted); margin-top: 6px; }
+.tl { position: relative; height: 170px; margin: 0 14px; }
+.tl-line { position: absolute; left: 0; right: 0; top: 50%; height: 3px; background: var(--track); border-radius: 3px; }
+.tl-pt { position: absolute; top: 50%; transform: translateX(-50%); }
+.tl-dot { position: absolute; left: -8px; top: -8px; width: 16px; height: 16px; border-radius: 50%; background: var(--p); border: 3px solid var(--card); box-shadow: 0 0 0 2px var(--p); }
+.tl-lab { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 0.8rem; text-align: center; }
+.tl-lab.up { bottom: 16px; } .tl-lab.down { top: 16px; }
+.tl-lab small { color: var(--muted); }
+.task { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px dashed var(--line); }
+.task:last-child { border-bottom: none; }
+.task .t { flex: 1; }
+.task.done .t { text-decoration: line-through; opacity: 0.55; }
+.sdot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+.hint { display: flex; align-items: center; gap: 14px; background: var(--card); border: 1px dashed var(--p2); border-radius: 18px;
+  padding: 12px 18px; margin-bottom: 16px; }
+.hint .t { flex: 1; }
+
+/* heads up */
+.rem-row { display: flex; justify-content: flex-end; margin: -8px 0 14px; }
+.remtab { position: relative; width: 320px; z-index: 5; background: var(--card); border: 1px solid var(--line);
+  border-left: 5px solid var(--acc); border-radius: 18px; padding: 12px 14px; box-shadow: 0 14px 34px rgba(40,48,20,0.22);
+  animation: remin .35s ease-out; }
+@keyframes remin { from { transform: translateY(-12px); opacity: 0; } to { transform: none; opacity: 1; } }
+.rt-h { font-family: var(--hfont); font-weight: 600; font-size: 1.02rem; display: flex; align-items: center; gap: 8px; }
+.rt-h svg { width: 26px; height: 26px; }
+.rt-i { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px dashed var(--line); font-size: 0.84rem; }
+.rt-i .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rt-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 8px; vertical-align: middle; }
+.rt-w { flex: none; font-size: 0.72rem; font-weight: 800; border-radius: 8px; padding: 2px 8px; }
+.rt-c { display: flex; gap: 8px; align-items: center; font-size: 0.8rem; padding: 3px 0; }
+.remtab .x { position: absolute; top: 8px; right: 8px; background: var(--soft); font-size: 0.78rem; }
+
+/* tables */
+table.t { width: 100%; border-collapse: separate; border-spacing: 0; }
+table.t th { text-align: left; font-size: 0.76rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; padding: 6px 6px; }
+table.t td { padding: 5px 6px; border-top: 1px solid var(--line); vertical-align: middle; }
+table.t .in { padding: 6px 8px; border-radius: 10px; }
+.tt-wrap { overflow-x: auto; }
+.tt td select.in { min-width: 104px; font-size: 0.85rem; }
+.tt td.today-c { background: rgba(216,180,92,0.16); }
+.tt-m { text-align: center; font-family: var(--hfont); font-size: 1.6rem; font-weight: 600; }
+.cal td { text-align: center; padding: 2px; }
+.cal .d { border-radius: 10px; padding: 5px 0; font-weight: 700; font-size: 0.85rem; }
+.cal .d.ev { background: var(--soft); } .cal .d.td { background: var(--p); color: #fff; }
+.cal .d i { display: block; width: 6px; height: 6px; border-radius: 50%; background: var(--p); margin: 2px auto 0; }
+.cal .d.td i { background: #fff; }
+
+/* notes */
+.note-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--rad); padding: 20px 22px 14px; }
+.nt-h { display: flex; align-items: center; gap: 12px; padding-bottom: 12px; margin-bottom: 6px; border-bottom: 1px solid var(--line); }
+.nt-h .dot { width: 40px; height: 40px; flex: none; } .nt-h .dot svg { width: 100%; height: 100%; }
+.nt-t { font-family: var(--hfont); font-weight: 600; font-size: 1.35rem; line-height: 1.1; }
+.note-card textarea { width: 100%; min-height: 470px; border: none; background: transparent; outline: none; resize: vertical;
+  font-size: 1rem; line-height: 1.7; padding: 4px 2px; }
+.lnk { display: flex; align-items: center; gap: 12px; padding: 9px 10px; border-radius: 14px; text-decoration: none; flex: 1; min-width: 0; }
+.lnk:hover { background: var(--soft); }
+.lnk-b { width: 36px; height: 36px; border-radius: 11px; flex: none; display: flex; align-items: center; justify-content: center;
+  font-weight: 800; color: #f8f6ec; background: var(--acc); }
+.lnk-t { color: var(--ink); font-weight: 700; font-size: 0.9rem; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; }
+.lnk-d { color: var(--muted); font-size: 0.74rem; }
+.lib-n { font-family: var(--font); font-size: 0.75rem; font-weight: 800; background: var(--soft); border-radius: 8px; padding: 2px 8px; vertical-align: middle; }
+
+/* theme-free extras */
+.toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: var(--side); color: #f4efd9; padding: 10px 18px;
+  border-radius: 12px; font-weight: 600; z-index: 100; box-shadow: 0 10px 30px rgba(0,0,0,0.2); opacity: 0; transition: opacity .2s; pointer-events: none; }
+.toast.show { opacity: 1; }
+dialog { border: none; border-radius: 22px; padding: 22px 24px; background: var(--card); color: var(--ink); width: min(420px, 92vw);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.25); }
+dialog::backdrop { background: rgba(30,36,15,0.35); }
+dialog h3 { margin: 0 0 12px; }
+.empty { text-align: center; padding: 10px 0; }
+.chart-legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.8rem; color: var(--muted); margin-top: 6px; }
+.chart-legend span i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+@media (max-width: 760px) {
+  :root { --rail: 0px; }
+  .rail { position: fixed; top: auto; bottom: 0; left: 0; right: 0; width: auto; height: 68px; flex-direction: row; padding: 6px; overflow-x: auto; }
+  .rail .logo, .rail .qa, .rail-x { display: none; }
+  .nav { flex-direction: row; margin: 0; }
+  .nav button { min-width: 66px; }
+  main { padding: 18px 14px 90px; }
+  .remtab { position: static; width: auto; margin-bottom: 14px; }
+  .hero2 { flex-direction: column; align-items: flex-start; }
+  .hero2-sprig { display: none; }
+}
+@media print { .rail, .remtab, .menu-btn { display: none; } main { margin: 0; } }
+</style>
+</head>
+<body>
+<aside class="rail">
+  <div id="logo"></div>
+  <button class="qa" data-act="quickTask"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Task</button>
+  <button class="qa" data-act="quickRem" style="margin-top:4px"><svg class="i" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>Remind</button>
+  <nav class="nav" id="nav"></nav>
+  <button class="rail-x" data-act="toggleRail" title="Hide menu">« Hide</button>
+</aside>
+<button class="menu-btn" data-act="toggleRail" title="Show menu"><svg class="i" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+<main><div class="wrap" id="page"></div></main>
+<dialog id="dlg"></dialog>
+<div class="toast" id="toast"></div>
+<input type="file" id="pick_dir" webkitdirectory multiple hidden>
+<input type="file" id="pick_files" accept=".json,application/json" multiple hidden>
+<script>
+// ═════════════ IITM Tracker · standalone HTML version ═════════════
+// Everything runs in this one file. Data is saved in this browser (localStorage).
+"use strict";
+const STORE_KEY = "iitm_tracker_v2";
+
+// ── Grading rules (IITM grading document, Jan 2026 edition) ──
+const GRADE_POINTS = { S: 10, A: 9, B: 8, C: 7, D: 6, E: 4, U: 0 };
+const GRADE_CUTOFFS = [["S", 90], ["A", 80], ["B", 70], ["C", 60], ["D", 50], ["E", 40]];
+const GRADE_MEANING = { S: "Outstanding", A: "Excellent", B: "Very good", C: "Good", D: "Average", E: "Pass", U: "Fail" };
+const PASS_MARK = 40, GAA_WEEKS = 7, GAA_BEST = 5, ELIG_MIN = 40;
+const COURSE_RULES = {
+  t2_m2: { kind: "quiz_et", bonus_cap: 6, fields: ["q1", "q2", "et"] },
+  t2_s2: { kind: "quiz_et", bonus_cap: 5, fields: ["q1", "q2", "et"] },
+  t2_e2: { kind: "quiz_et", bonus_cap: 2, fields: ["q1", "q2", "et"] },
+  t2_py: { kind: "python", bonus_cap: 5, fields: ["q1", "et", "oppe1", "oppe2"] },
+};
+const DEFAULT_RULE = { kind: "quiz_et", bonus_cap: 5, fields: ["q1", "q2", "et"] };
+const FIELD_LABEL = { q1: "Quiz 1", q2: "Quiz 2", et: "End Term", oppe1: "OPPE 1", oppe2: "OPPE 2" };
+const FORMULA_TEXT = {
+  quiz_et: "T = max(0.6·F + 0.3·max(Q1, Q2),  0.45·F + 0.25·Q1 + 0.3·Q2) + bonus",
+  python: "T = 0.15·Q1 + 0.4·F + 0.25·max(OPPE1, OPPE2) + 0.2·min(OPPE1, OPPE2) + bonus",
+};
+const ruleFor = id => COURSE_RULES[id] || DEFAULT_RULE;
+const num = x => (x === null || x === undefined || x === "" || isNaN(Number(x))) ? null : Number(x);
+const r2 = x => Math.round(x * 100) / 100;
+
+function gradeFor(t) {
+  if (t === null) return "?";
+  for (const [g, c] of GRADE_CUTOFFS) if (t >= c) return g;
+  return "U";
+}
+function gaa(asg) {
+  const got = (asg || []).slice(0, GAA_WEEKS).map(num).filter(v => v !== null);
+  if (!got.length) return null;
+  const best = got.sort((a, b) => b - a).slice(0, GAA_BEST);
+  while (best.length < GAA_BEST) best.push(0);
+  return r2(best.reduce((a, b) => a + b, 0) / GAA_BEST);
+}
+function gaaNeeded(asg) {
+  const vals = (asg || []).slice(0, GAA_WEEKS).map(num);
+  while (vals.length < GAA_WEEKS) vals.push(null);
+  const got = vals.filter(v => v !== null), left = vals.filter(v => v === null).length;
+  if (!left) return null;
+  for (let x = 0; x <= 100; x++) {
+    const pool = got.concat(Array(left).fill(x)).sort((a, b) => b - a).slice(0, GAA_BEST);
+    if (pool.reduce((a, b) => a + b, 0) / GAA_BEST >= ELIG_MIN) return x;
+  }
+  return 101;
+}
+function pct(c, f, mx) {
+  const v = num(c[f]);
+  if (v === null) return null;
+  const m = mx[f] || 100;
+  return Math.max(0, Math.min(100, v / m * 100));
+}
+function rawTotal(kind, p) {
+  const z = k => (p[k] === null || p[k] === undefined) ? 0 : p[k];
+  if (kind === "python") {
+    const o1 = z("oppe1"), o2 = z("oppe2");
+    return 0.15 * z("q1") + 0.4 * z("et") + 0.25 * Math.max(o1, o2) + 0.2 * Math.min(o1, o2);
+  }
+  const q1 = z("q1"), q2 = z("q2"), f = z("et");
+  return Math.max(0.6 * f + 0.3 * Math.max(q1, q2), 0.45 * f + 0.25 * q1 + 0.3 * q2);
+}
+function applyBonus(t, b) { if (t >= PASS_MARK) t += b; return r2(Math.min(100, t)); }
+
+function eligibility(c) {
+  const rule = ruleFor(c.id || "");
+  const asg = (c.assignments || []).slice();
+  while (asg.length < 12) asg.push(null);
+  const manual = num(c.gaa_avg);
+  let gaaOk, out;
+  if (manual !== null) {
+    gaaOk = manual >= ELIG_MIN;
+    out = { gaa: manual, gaa_ok: gaaOk, gaa_needed: null };
+  } else {
+    const g = gaa(asg);
+    const filled = asg.slice(0, GAA_WEEKS).filter(x => num(x) !== null).length;
+    gaaOk = (g !== null && g >= ELIG_MIN) ? true : (filled >= GAA_WEEKS ? false : null);
+    out = { gaa: g, gaa_ok: gaaOk, gaa_needed: gaaNeeded(asg) };
+  }
+  let et;
+  if (rule.kind === "python") {
+    const each40 = (a, b) => {
+      const vals = asg.slice(a, b).map(num);
+      if (vals.some(v => v !== null && v < ELIG_MIN)) return false;
+      if (vals.every(v => v !== null)) return true;
+      return null;
+    };
+    let o1 = each40(0, 4);
+    const o2a = each40(4, 8);
+    let o2 = (o2a === false || gaaOk === false) ? false : ((o2a && gaaOk) ? true : null);
+    if (c.oppe1_elig !== null && c.oppe1_elig !== undefined) o1 = !!c.oppe1_elig;
+    if (c.oppe2_elig !== null && c.oppe2_elig !== undefined) o2 = !!c.oppe2_elig;
+    if (num(c.oppe1) !== null) o1 = true;
+    out.oppe1_ok = o1; out.oppe2_ok = o2;
+    const anyO = (o1 || o2) ? true : ((o1 === false && o2 === false) ? false : null);
+    et = (gaaOk === false || anyO === false) ? false : ((gaaOk && anyO) ? true : null);
+  } else {
+    const quiz = ["q1", "q2"].some(f => num(c[f]) !== null);
+    et = gaaOk === false ? false : ((gaaOk && quiz) ? true : null);
+  }
+  if (c.et_elig !== null && c.et_elig !== undefined) et = !!c.et_elig;
+  out.et_ok = et;
+  return out;
+}
+
+function score(c, mx, assume) {
+  const rule = ruleFor(c.id || ""), kind = rule.kind, p = {};
+  for (const f of rule.fields) p[f] = pct(c, f, mx);
+  if (assume) for (const k in assume) if ((p[k] === null || p[k] === undefined) && assume[k] !== null && assume[k] !== undefined && k in p) p[k] = Number(assume[k]);
+  const bonus = Math.min(rule.bonus_cap, Math.max(0, num(c.bonus) || 0));
+  const t = applyBonus(rawTotal(kind, p), bonus);
+  const missing = Object.keys(p).filter(f => p[f] === null);
+  const final = !missing.length;
+  let g = gradeFor(t), note = "";
+  if (kind === "python") {
+    const o = [p.oppe1, p.oppe2].filter(v => v !== null && v !== undefined);
+    if (final && (!o.length || Math.max(...o) < 40)) { g = "U"; note = "Needs at least 40 in one OPPE"; }
+    else if (!o.length && !missing.includes("oppe2")) note = "Needs at least 40 in one OPPE";
+  }
+  return { total: t, grade: g, final, missing, pct: p, bonus, note };
+}
+
+function neededEndTerm(c, mx, assume) {
+  const base = { ...c, et: null };
+  return GRADE_CUTOFFS.map(([g, cut]) => {
+    let need = null;
+    for (let f10 = 0; f10 <= 1000; f10++) {
+      const f = f10 / 10;
+      const s = score(base, mx, { ...(assume || {}), et: f });
+      if (s.total >= cut && s.grade !== "U") { need = f; break; }
+    }
+    return { grade: g, cutoff: cut, need };
+  });
+}
+
+// ── Programme data ──
+const CURRENT_TERM = "Term 2";
+const SHORT = { t2_m2: "Maths 2", t2_s2: "Stats 2", t2_py: "Python", t2_e2: "English 2" };
+const COURSE_COL = { t2_m2: "#4f5f2a", t2_s2: "#8f9f52", t2_py: "#c08a3e", t2_e2: "#6f8a7e" };
+const LEVELS = [
+  { name: "Foundation", credits: 32, total: 32, note: "8 courses · Foundation Certificate" },
+  { name: "Diploma (Programming + Data Science)", credits: 54, total: 86, note: "2 × 27 credits · two Diplomas" },
+  { name: "BSc Degree", credits: 28, total: 114, note: "BSc in Programming & Data Science" },
+  { name: "BS Degree", credits: 28, total: 142, note: "BS in Data Science & Applications" },
+];
+const FOUNDATION_COURSES = [
+  ["Mathematics for Data Science 1", "BSMA1001"], ["Statistics for Data Science 1", "BSMA1002"],
+  ["Computational Thinking", "BSCS1001"], ["English 1", "BSHS1001"],
+  ["Mathematics for Data Science 2", "BSMA1003"], ["Statistics for Data Science 2", "BSMA1004"],
+  ["Programming in Python", "BSCS1002"], ["English 2", "BSHS1002"],
+];
+const DEFAULT_TIMELINE = [
+  { event: "Quiz 1 — All Courses", date: "2026-11-15", type: "exam" },
+  { event: "OPPE 1 — Python", date: "2026-11-22", type: "oppe" },
+  { event: "Quiz 2", date: "2026-12-05", type: "exam" },
+  { event: "OPPE 2 — Python", date: "2027-01-03", type: "oppe" },
+  { event: "End Term Exam", date: "2027-01-10", type: "exam" },
+];
+const TERM_START = "2026-09-01";
+const DEFAULT_SETTINGS = { exam_max: { q1: 50, q2: 50, et: 50, oppe1: 100, oppe2: 100 }, weekly_goal_hrs: 15, daily_goal_hrs: 3, name: "" };
+const CHECKLIST_ITEMS = {
+  oppe2: ["Re-solve all OPPE 1 questions without help", "Practise full programs with no IDE autocomplete",
+    "Time yourself: one problem in ≤ 30 min", "Revise file handling, dicts, OOP & exceptions",
+    "Do 2 past OPPE papers end to end", "Download OPPE 2 hall ticket & check slot"],
+  endterm: ["Maths 2: revise W1–W12 + formula sheet", "Stats 2: revise W1–W12 + formula sheet",
+    "Python: theory & tricky output questions", "English 2: grammar & comprehension PYQs",
+    "Solve 2 full End Term mock papers", "Download End Term hall ticket & verify centre"],
+};
+const EVE_ITEMS = ["Hall ticket downloaded and checked", "Photo ID ready", "Exam centre and reporting time confirmed",
+  "Pens, pencil and water bottle packed", "Formula sheet revised one last time", "Alarm set, sleep early"];
+const DEFAULT_COURSES = [
+  { id: "t1_m1", name: "Mathematics for Data Science 1", term: "Term 1", credits: 4, status: "Completed", grade: "" },
+  { id: "t1_s1", name: "Statistics for Data Science 1", term: "Term 1", credits: 4, status: "Completed", grade: "" },
+  { id: "t1_ct", name: "Computational Thinking", term: "Term 1", credits: 4, status: "Completed", grade: "" },
+  { id: "t1_e1", name: "English 1", term: "Term 1", credits: 4, status: "Completed", grade: "" },
+  ...[["t2_m2", "Mathematics for Data Science 2"], ["t2_s2", "Statistics for Data Science 2"],
+    ["t2_py", "Programming in Python"], ["t2_e2", "English 2"]].map(([id, name]) => ({
+    id, name, term: "Term 2", credits: 4, status: "In Progress", grade: "",
+    assignments: Array(12).fill(null), q1: null, q2: null, et: null, oppe1: null, oppe2: null, bonus: 0,
+  })),
+];
+
+// ── Dates ──
+const pad = n => String(n).padStart(2, "0");
+const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const MONTH = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const WD = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const WDL = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const toD = s => { const [y, m, d] = String(s).slice(0, 10).split("-").map(Number); return new Date(y, m - 1, d); };
+const addD = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const diffD = (a, b) => Math.round((Date.UTC(a.getFullYear(), a.getMonth(), a.getDate()) - Date.UTC(b.getFullYear(), b.getMonth(), b.getDate())) / 864e5);
+const wday = d => (d.getDay() + 6) % 7;
+const fDM = d => `${pad(d.getDate())} ${MON[d.getMonth()]}`;
+const fADM = d => `${WD[wday(d)]}, ${fDM(d)}`;
+const daysTxt = n => n === 0 ? "today" : (n === 1 ? "tomorrow" : `in ${n} days`);
+const now = () => new Date();
+let TODAY = toD(iso(now()));
+let TODAY_S = iso(TODAY);
+
+// ── State ──
+let S;
+function defaults() {
+  return {
+    courses: JSON.parse(JSON.stringify(DEFAULT_COURSES)), reminders: [], notes: {}, study_log: {}, study_timer: {},
+    study_plan: { progress: {}, checklists: {} }, settings: { ...JSON.parse(JSON.stringify(DEFAULT_SETTINGS)), cleared_asg_et: true },
+    timeline: JSON.parse(JSON.stringify(DEFAULT_TIMELINE)), tasks: [], my_links: {}, timetable: {}, mocks: [],
+  };
+}
+function migrateCourse(c) {
+  c = { ...c };
+  if (c.credits === undefined) c.credits = 4;
+  c.status = c.status || "In Progress";
+  if (c.grade === undefined || c.grade === null) c.grade = "";
+  c.level = c.level || "Foundation";
+  if (c.status === "In Progress") {
+    const a = (c.assignments || []).concat(Array(12).fill(null)).slice(0, 12);
+    c.assignments = a;
+    for (const f of ["q1", "q2", "et", "oppe1", "oppe2"]) if (c[f] === undefined) c[f] = null;
+    if (c.bonus === undefined) c.bonus = 0;
+  }
+  return c;
+}
+function normalise(d) {
+  const base = defaults();
+  const out = { ...base, ...d };
+  for (const k of Object.keys(base)) if (out[k] === null || out[k] === undefined) out[k] = base[k];
+  if (!Array.isArray(out.courses) || !out.courses.length) out.courses = base.courses;
+  out.courses = out.courses.map(migrateCourse);
+  const s = { ...JSON.parse(JSON.stringify(DEFAULT_SETTINGS)), ...(d.settings || {}) };
+  s.exam_max = { ...DEFAULT_SETTINGS.exam_max, ...((d.settings || {}).exam_max || {}) };
+  out.settings = s;
+  if (!Array.isArray(out.timeline) || !out.timeline.length) out.timeline = base.timeline;
+  out.study_plan = { progress: {}, checklists: {}, ...(out.study_plan || {}) };
+  if (!out.settings.cleared_asg_et) {
+    // Same one-time clean-up as the Streamlit v2: weekly assignment scores and End Term marks start empty.
+    for (const c of out.courses) if (c.status === "In Progress") { c.assignments = Array(12).fill(null); c.gaa_avg = null; c.et = null; }
+    out.settings.cleared_asg_et = true;
+  }
+  return out;
+}
+function load() {
+  try { const raw = localStorage.getItem(STORE_KEY); S = normalise(raw ? JSON.parse(raw) : {}); if (!raw) S.settings.fresh = true; }
+  catch (e) { S = normalise({}); }
+}
+function save() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); }
+  catch (e) { toast("Couldn't save: browser storage is full or blocked"); }
+}
+
+// ── Derived helpers ──
+const EXAM_MAX = () => S.settings.exam_max;
+const currentAll = () => S.courses.filter(c => c.term === CURRENT_TERM);
+const current = () => currentAll().filter(c => c.status !== "Completed");
+const short = id => SHORT[id] || (S.courses.find(c => c.id === id) || {}).name || id;
+const col = id => COURSE_COL[id] || "#4f5f2a";
+function eventDate(kw) { const e = S.timeline.find(e => e.event.toLowerCase().includes(kw.toLowerCase())); return e ? toD(e.date) : null; }
+const oppe2D = () => eventDate("OPPE 2");
+const etD = () => eventDate("End Term");
+const allEvents = () => S.timeline.concat(S.reminders.map(r => ({ ...r, type: "custom" })));
+function upcoming(n = 5) {
+  return allEvents().map(e => [e, diffD(toD(e.date), TODAY)]).filter(p => p[1] >= 0).sort((a, b) => a[1] - b[1]).slice(0, n);
+}
+function cgpa(extra) {
+  let pts = 0, cr = 0;
+  for (const c of S.courses) {
+    const g = (extra && extra[c.id]) || (c.status === "Completed" ? c.grade : null);
+    if (g in GRADE_POINTS && g !== "U") { pts += c.credits * GRADE_POINTS[g]; cr += c.credits; }
+  }
+  return [cr ? r2(pts / cr) : null, cr];
+}
+function termGpa(term) {
+  let pts = 0, cr = 0;
+  for (const c of S.courses) if (c.term === term && c.status === "Completed" && c.grade in GRADE_POINTS && c.grade !== "U") { pts += c.credits * GRADE_POINTS[c.grade]; cr += c.credits; }
+  return cr ? r2(pts / cr) : null;
+}
+const creditsDone = () => S.courses.filter(c => c.status === "Completed" && !["", "U", null].includes(c.grade)).reduce((a, c) => a + Number(c.credits || 0), 0);
+const dayHours = s => Object.values(S.study_log[s] || {}).reduce((a, b) => a + Number(b || 0), 0);
+function studyStreak() {
+  let d = dayHours(TODAY_S) > 0 ? TODAY : addD(TODAY, -1), s = 0;
+  while (dayHours(iso(d)) > 0) { s++; d = addD(d, -1); }
+  return s;
+}
+function weekHours() {
+  const st = addD(TODAY, -wday(TODAY));
+  let t = 0; for (let i = 0; i < 7; i++) t += dayHours(iso(addD(st, i)));
+  return r2(t);
+}
+function defaultAssume(c) {
+  const p = score(c, EXAM_MAX()).pct, a = {};
+  if ("q2" in p && p.q2 === null) a.q2 = p.q1 !== null && p.q1 !== undefined ? p.q1 : 60;
+  if ("oppe2" in p && p.oppe2 === null) a.oppe2 = p.oppe1 !== null ? p.oppe1 : 60;
+  if ("oppe1" in p && p.oppe1 === null) a.oppe1 = 0;
+  if ("q1" in p && p.q1 === null) a.q1 = 60;
+  return a;
+}
+const targetOf = c => c.target || "A";
+function needForTarget(c) { return neededEndTerm(c, EXAM_MAX(), defaultAssume(c)).find(r => r.grade === targetOf(c)); }
+function predictedGrade(c) {
+  const s = score(c, EXAM_MAX());
+  if (s.final) return s.grade;
+  const a = defaultAssume(c);
+  const qs = ["q1", "q2"].map(k => s.pct[k]).filter(v => v !== null && v !== undefined);
+  if (a.et === undefined) a.et = qs.length ? qs.reduce((x, y) => x + y, 0) / qs.length : 60;
+  return score(c, EXAM_MAX(), a).grade;
+}
+function readiness(cid) {
+  const prog = (S.study_plan.progress || {})[cid] || {};
+  let revised = 0; for (let w = 1; w <= 12; w++) if ((prog["W" + w] || {}).theory) revised++;
+  const rev = revised / 12 * 100;
+  const ms = S.mocks.filter(m => m.course === cid).sort((a, b) => a.date < b.date ? -1 : 1).slice(-3);
+  const mock = ms.length ? ms.reduce((a, m) => a + Number(m.score), 0) / ms.length : null;
+  const p = mock === null ? rev : 0.5 * rev + 0.5 * mock;
+  return { pct: p, revised, mock, line: `Readiness <b>${p.toFixed(0)}%</b> · ${revised}/12 weeks revised` + (mock !== null ? ` · mocks avg ${mock.toFixed(0)}%` : " · no mocks logged yet") };
+}
+function planFor(d) { return S.timetable[iso(d)] || S.timetable[WD[wday(d)]] || {}; }
+const SLOTS = ["Morning", "Afternoon", "Evening", "Night"];
+function suggestedPlan(d) {
+  const M = "Maths 2", St = "Stats 2", P = "Python", E = "English 2", R = "Revision", X = "Mock test", B = "Break";
+  const z = a => Object.fromEntries(SLOTS.map((s, i) => [s, a[i]]));
+  const wd = wday(d), et = etD(), o2 = oppe2D();
+  if (et && d > et) return z([B, B, B, B]);
+  if (et && diffD(d, et) === 0) return z([R, "End Term", "End Term", B]);
+  if (o2 && diffD(d, o2) === 0) return z([P, "OPPE 2", B, St]);
+  if (et && o2 && d > o2 && d < et) {
+    if (diffD(et, d) === 1) return z([R, R, B, B]);
+    const i = diffD(d, o2);
+    return z([[M, St, M, St, E, M][i % 6], [P, E, P, M, St, P][i % 6], i % 2 ? X : R, R]);
+  }
+  const left = o2 ? diffD(o2, d) : 99;
+  if (left === 1) return z([P, X, P, B]);
+  if (left <= 7) return z([[M, St][wd % 2], [0, 2, 4].includes(wd) ? E : [St, M][wd % 2], wd >= 5 ? X : P, R]);
+  return z([[M, St, M, St, M, X, R][wd], [P, E, P, E, P, M, St][wd], [St, M, P, St, M, P, B][wd], [R, R, R, R, R, B, B][wd]]);
+}
+function homeTodos() {
+  const todo = [], missing = {};
+  const evd = { q1: eventDate("Quiz 1"), q2: eventDate("Quiz 2"), oppe1: eventDate("OPPE 1"), oppe2: oppe2D(), et: etD() };
+  for (const c of current()) {
+    const el = eligibility(c), nm = short(c.id);
+    if (el.et_ok === false) todo.push(["bad", `${nm}: not eligible for the End Term. Check Courses.`]);
+    if (c.id === "t2_py" && el.oppe2_ok === false) todo.push(["bad", "Python: not eligible for OPPE 2. See Criteria."]);
+    for (const f of ruleFor(c.id).fields) if (evd[f] && evd[f] < TODAY && num(c[f]) === null) (missing[FIELD_LABEL[f]] = missing[FIELD_LABEL[f]] || []).push(nm);
+  }
+  for (const [ex, names] of Object.entries(missing)) todo.push(["info", `Add ${ex} scores: ${names.join(", ")}`]);
+  return todo;
+}
+function dueSoon() {
+  const items = [];
+  for (const r of S.reminders) { const d = diffD(toD(r.date), TODAY); if (d >= -1 && d <= 2) items.push([r.event, d]); }
+  for (const t of S.tasks) if (!t.done && t.due) { const d = diffD(toD(t.due), TODAY); if (d <= 1) items.push([t.title, d]); }
+  for (const e of S.timeline) { const d = diffD(toD(e.date), TODAY); if (d >= 0 && d <= 3) items.push([e.event, d]); }
+  return items.sort((a, b) => a[1] - b[1]);
+}
+function examEve() {
+  for (const [l, d] of [["OPPE 2", oppe2D()], ["End Term", etD()]]) if (d) { const n = diffD(d, TODAY); if (n >= 0 && n <= 1) return [l, d]; }
+  return null;
+}
+// ── Small helpers ──
+const esc = s => String(s === null || s === undefined ? "" : s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+const chip = (t, k = "muted") => `<span class="chip chip-${k}">${t}</span>`;
+const eligChip = (l, v) => v === true ? chip("✓ " + l, "ok") : (v === false ? chip("✗ " + l, "bad") : chip("… " + l, "muted"));
+const opt = (v, label, sel) => `<option value="${esc(v)}"${sel ? " selected" : ""}>${esc(label)}</option>`;
+const fmtN = (v, d = 1) => (v === null || v === undefined) ? "" : String(Math.round(v * 10 ** d) / 10 ** d);
+let toastT;
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+// ── Line icons (one consistent set) ──
+const IP = {
+  home: '<rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/>',
+  book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+  task: '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
+  note: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  cal: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  timer: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/>',
+  calc: '<rect x="4" y="2" width="16" height="20" rx="2"/><rect x="8" y="6" width="8" height="4" rx="1"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01"/>',
+  rules: '<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M9 12h6M9 16h4"/>',
+  cap: '<path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/><path d="M22 10v6"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  bell: '<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
+  left: '<path d="M15 18l-6-6 6-6"/>', right: '<path d="M9 18l6-6-6-6"/>',
+  copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+  down: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/>',
+  up: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5M12 3v12"/>',
+  menu: '<path d="M3 6h18M3 12h18M3 18h18"/>',
+  sigma: '<path d="M18 4H6l6 8-6 8h12"/>',
+  chart: '<path d="M18 20V10M12 20V4M6 20v-6"/>',
+  code: '<path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/>',
+  type: '<path d="M4 7V4h16v3M9 20h6M12 4v16"/>',
+  play: '<path d="M6 4l14 8-14 8z"/>',
+  link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+};
+const ic = (k, extra = "") => `<svg class="i" viewBox="0 0 24 24" ${extra}>${IP[k] || ""}</svg>`;
+const SUBJ_IC = { t2_m2: "sigma", t2_s2: "chart", t2_py: "code", t2_e2: "type" };
+const subjIc = id => ic(SUBJ_IC[id] || "book");
+
+// ── Drawings (same originals as the Streamlit app) ──
+const ILLUS = {
+  t2_m2: c => `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="${c}" opacity="0.15"/><path d="M16 46 L16 18 L44 46 Z" fill="#fff" stroke="${c}" stroke-width="3" stroke-linejoin="round"/><path d="M16 40 h6 M16 34 h4 M16 28 h6" stroke="${c}" stroke-width="2"/><circle cx="44" cy="20" r="6" fill="none" stroke="${c}" stroke-width="3"/></svg>`,
+  t2_s2: c => `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="${c}" opacity="0.15"/><rect x="16" y="34" width="7" height="12" rx="2" fill="${c}" opacity="0.6"/><rect x="28" y="24" width="7" height="22" rx="2" fill="${c}"/><rect x="40" y="30" width="7" height="16" rx="2" fill="${c}" opacity="0.8"/><path d="M14 26 Q 32 6 50 22" fill="none" stroke="${c}" stroke-width="2.5" stroke-dasharray="3 3"/></svg>`,
+  t2_py: c => `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="${c}" opacity="0.15"/><rect x="14" y="18" width="36" height="24" rx="4" fill="#fff" stroke="${c}" stroke-width="3"/><path d="M10 46 h44" stroke="${c}" stroke-width="4" stroke-linecap="round"/><path d="M24 26 l-5 4 l5 4 M40 26 l5 4 l-5 4 M34 24 l-4 12" fill="none" stroke="${c}" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+  t2_e2: c => `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="${c}" opacity="0.15"/><path d="M12 22 q10 -4 20 2 v22 q-10 -6 -20 -2z M52 22 q-10 -4 -20 2 v22 q10 -6 20 -2z" fill="#fff" stroke="${c}" stroke-width="3" stroke-linejoin="round"/><path d="M46 10 q-8 6 -10 18" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round"/></svg>`,
+};
+const illus = id => (ILLUS[id] || ILLUS.t2_m2)(col(id));
+const FREE_SVG = c => `<svg viewBox="0 0 160 90" width="150" style="display:block;margin:4px auto 2px">
+<ellipse cx="80" cy="82" rx="64" ry="5" fill="${c}" opacity="0.10"/>
+<path d="M22 74 q18 -8 36 0 v-30 q-18 -8 -36 0z" fill="#fbf8ec" stroke="${c}" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M58 74 q18 -8 36 0 v-30 q-18 -8 -36 0z" fill="#fbf8ec" stroke="${c}" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M28 52 q12 -4 24 0 M28 59 q12 -4 24 0 M64 52 q12 -4 24 0 M64 59 q12 -4 24 0" stroke="${c}" stroke-width="1.4" opacity="0.45" fill="none"/>
+<rect x="104" y="52" width="24" height="24" rx="5" fill="#d8b45c"/>
+<path d="M128 57 q9 0 9 7 q0 7 -9 7" fill="none" stroke="#d8b45c" stroke-width="3"/>
+<path d="M110 46 q-4 -6 0 -12 q4 -6 0 -12 M120 46 q-4 -6 0 -12 q4 -6 0 -12" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+<path d="M140 76 v-14 M140 66 q-8 -3 -9 -12 q8 2 9 12 M140 62 q8 -3 9 -12 q-8 2 -9 12" fill="${c}" stroke="${c}" stroke-width="1.6" stroke-linejoin="round" opacity="0.85"/></svg>`;
+const BELL_SVG = c => `<svg viewBox="0 0 80 70"><circle cx="40" cy="36" r="30" fill="${c}" opacity="0.15"/><path d="M26 46 h28 l-4 -6 v-10 a10 10 0 0 0 -20 0 v10z" fill="${c}"/><circle cx="40" cy="50" r="4" fill="${c}"/><path d="M58 22 q6 6 4 14 M22 22 q-6 6 -4 14" fill="none" stroke="#d8b45c" stroke-width="3" stroke-linecap="round"/></svg>`;
+function ringSvg(p, big, small, size = 170) {
+  const r = size / 2 - 12, circ = 2 * Math.PI * r, off = circ * (1 - Math.max(0, Math.min(1, p)));
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="rgba(244,239,217,0.18)" stroke-width="14"/>
+<circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="#d8b45c" stroke-width="14" stroke-linecap="round" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" transform="rotate(-90 ${size / 2} ${size / 2})"/>
+<text x="50%" y="48%" text-anchor="middle" font-family="Fraunces, serif" font-size="${(size * 0.24).toFixed(0)}" font-weight="600" fill="#f4efd9">${big}</text>
+<text x="50%" y="64%" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="${(size * 0.075).toFixed(0)}" fill="#f4efd9" opacity="0.8">${small}</text></svg>`;
+}
+const SPRIG = `<svg width="120" height="60" viewBox="0 0 120 60"><path d="M4 52 C 40 40, 70 26, 116 8" stroke="#d8b45c" stroke-width="2.5" fill="none" stroke-linecap="round"/>` +
+  [[24, 40, -60], [36, 40, 15], [54, 28, -55], [66, 28, 20], [84, 18, -50], [96, 16, 25]].map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="10" ry="4" fill="#d8b45c" opacity="0.85" transform="rotate(${r} ${x} ${y})"/>`).join("") +
+  `<circle cx="46" cy="34" r="4" fill="#f4efd9"/><circle cx="76" cy="22" r="4" fill="#f4efd9"/></svg>`;
+const LOGO = `<div class="logo"><svg viewBox="0 0 48 48" width="46" height="46"><rect x="1" y="1" width="46" height="46" rx="13" fill="#d8b45c"/>
+<path d="M10 20.5 L24 13 L38 20.5 L24 28 Z" fill="none" stroke="#2a2f1d" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M16 24 v7.5 c4.5 3.6 11.5 3.6 16 0 V24" fill="none" stroke="#2a2f1d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M38 20.5 v8" stroke="#2a2f1d" stroke-width="2.6" stroke-linecap="round"/></svg><div class="logo-t">IITM</div><div class="logo-s">Tracker</div></div>`;
+
+// ── Charts (plain SVG) ──
+function barChart(days) {
+  // days: [{label, parts: {cid: hours}}]
+  const W = 700, H = 230, padL = 30, padB = 26, n = days.length;
+  const max = Math.max(1, ...days.map(d => Object.values(d.parts).reduce((a, b) => a + b, 0)));
+  const top = Math.ceil(max);
+  const bw = (W - padL - 10) / n;
+  let g = "";
+  for (let t = 0; t <= top; t += Math.max(1, Math.ceil(top / 4))) {
+    const y = H - padB - (t / top) * (H - padB - 10);
+    g += `<line x1="${padL}" x2="${W - 6}" y1="${y}" y2="${y}" stroke="#dcd9c2" stroke-dasharray="3 4"/><text x="${padL - 6}" y="${y + 4}" text-anchor="end" font-size="11" fill="#767a63">${t}h</text>`;
+  }
+  days.forEach((d, i) => {
+    let y = H - padB;
+    const x = padL + i * bw + bw * 0.18, w = bw * 0.64;
+    for (const [cid, h] of Object.entries(d.parts)) {
+      if (!h) continue;
+      const hh = (h / top) * (H - padB - 10);
+      y -= hh;
+      g += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${hh.toFixed(1)}" rx="3" fill="${col(cid)}"><title>${esc(short(cid))}: ${h} h</title></rect>`;
+    }
+    g += `<text x="${(x + w / 2).toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="10" fill="#767a63">${d.label}</text>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">${g}</svg>`;
+}
+function lineChart(series) {
+  // series: [{cid, pts:[{date, score}]}]
+  const all = series.flatMap(s => s.pts);
+  if (!all.length) return "";
+  const W = 700, H = 220, padL = 34, padB = 26;
+  const ts = all.map(p => toD(p.date).getTime());
+  let t0 = Math.min(...ts), t1 = Math.max(...ts);
+  if (t0 === t1) { t0 -= 864e5 * 3; t1 += 864e5 * 3; }
+  const X = t => padL + 10 + (t - t0) / (t1 - t0) * (W - padL - 30);
+  const Y = v => H - padB - v / 100 * (H - padB - 10);
+  let g = "";
+  for (const v of [0, 25, 50, 75, 100]) g += `<line x1="${padL}" x2="${W - 6}" y1="${Y(v)}" y2="${Y(v)}" stroke="#dcd9c2" stroke-dasharray="3 4"/><text x="${padL - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="#767a63">${v}</text>`;
+  const seen = new Set();
+  for (const s of series) {
+    const pts = s.pts.slice().sort((a, b) => a.date < b.date ? -1 : 1);
+    const c = col(s.cid);
+    g += `<polyline fill="none" stroke="${c}" stroke-width="2.5" points="${pts.map(p => `${X(toD(p.date).getTime()).toFixed(1)},${Y(p.score).toFixed(1)}`).join(" ")}"/>`;
+    for (const p of pts) {
+      const x = X(toD(p.date).getTime());
+      g += `<circle cx="${x.toFixed(1)}" cy="${Y(p.score).toFixed(1)}" r="4.5" fill="${c}" stroke="#f8f6ec" stroke-width="2"><title>${esc(short(s.cid))} · ${p.date} · ${p.score}%</title></circle>`;
+      if (!seen.has(p.date)) { seen.add(p.date); g += `<text x="${x.toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="10" fill="#767a63">${fDM(toD(p.date))}</text>`; }
+    }
+  }
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">${g}</svg>`;
+}
+const legend = ids => `<div class="chart-legend">${ids.map(id => `<span><i style="background:${col(id)}"></i>${esc(short(id))}</span>`).join("")}</div>`;
+// ── UI state (not saved) ──
+const U = { page: "Home", crsSel: null, notesSel: null, revSel: null, ttMonth: null, ttWeek: null, ttTab: "mine", assume: {}, cgTarget: null, sim: {} };
+const PAGES = ["Home", "Courses", "Tasks", "Notes", "Planner", "Study", "CGPA", "Criteria", "Degree"];
+const PAGE_IC = { Home: "home", Courses: "book", Tasks: "task", Notes: "note", Planner: "cal", Study: "timer", CGPA: "calc", Criteria: "rules", Degree: "cap" };
+
+const pills = (kind, sel) => `<div class="pills">${currentAll().map(c =>
+  `<button class="pill-b${c.id === sel ? " on" : ""}" style="--cc:${col(c.id)}" data-act="pick" data-k="${kind}" data-v="${c.id}">${subjIc(c.id)}${esc(short(c.id))}</button>`).join("")}</div>`;
+
+// ═════════════ Focus timer ═════════════
+function parseTs(s) { return new Date(String(s).replace(/(\.\d{3})\d+/, "$1")); }
+function focusWidget(kp, compact) {
+  const tm = S.study_timer;
+  const opts = currentAll().map(c => opt(c.id, short(c.id), false)).join("");
+  const mins = [25, 50, 15, 45, 60].map(m => opt(m, m + " min", false)).join("");
+  if (tm && tm.start_ts && tm.course_id) {
+    const cid = tm.course_id;
+    if (compact) return `<div class="clk" data-clock>00:00</div><div style="color:#c9cf9c;font-size:0.88rem">${esc(short(cid))} · ${tm.mode === "pomodoro" ? tm.target_mins + " min focus" : "stopwatch"}</div>
+      <div style="display:flex;gap:8px;margin-top:auto"><button class="btn gold" style="flex:3" data-act="stopTimer">Stop &amp; save</button><button class="btn" style="flex:1" data-act="discardTimer">Discard</button></div>`;
+    return `<div class="tbox" style="--cc:${col(cid)}"><div><div class="kpi-l">Studying now</div><div style="font-size:1.25rem;font-weight:800">${esc(short(cid))}</div><div class="muted" data-clock-sub></div></div><div class="clk" data-clock>00:00</div></div>
+      <div style="display:flex;gap:8px"><button class="btn pri" style="flex:3" data-act="stopTimer">Stop &amp; save</button><button class="btn" style="flex:1" data-act="discardTimer">Discard</button></div>`;
+  }
+  if (compact) return `<div style="display:grid;grid-template-columns:1.45fr 1fr;gap:8px"><select class="in" id="${kp}_c">${opts}</select><select class="in" id="${kp}_p">${mins}</select></div>
+    <button class="btn gold w" data-act="startTimer" data-kp="${kp}">${ic("play")} Start focus</button>`;
+  return `<div class="fr"><div><label class="f">Course</label><select class="in" id="${kp}_c">${opts}</select></div></div>
+    <div class="fr g2 grid"><div><label class="f">Mode</label><select class="in" id="${kp}_m">${opt("pomodoro", "Pomodoro")}${opt("stopwatch", "Stopwatch")}</select></div>
+    <div><label class="f">Minutes</label><select class="in" id="${kp}_p">${mins}</select></div></div>
+    <button class="btn pri w" data-act="startTimer" data-kp="${kp}">${ic("play")} Start focus</button>`;
+}
+let rang = false;
+function tickClock() {
+  const tm = S.study_timer;
+  if (!tm || !tm.start_ts) return;
+  const st = parseTs(tm.start_ts).getTime();
+  let t, txt;
+  if (tm.mode === "pomodoro") {
+    t = Math.floor((st + tm.target_mins * 60000 - Date.now()) / 1000);
+    if (t <= 0) {
+      txt = "Done ✓";
+      document.querySelectorAll("[data-clock-sub]").forEach(e => e.textContent = "Focus block complete. Press Stop & save.");
+      if (!rang) { rang = true; try { const c = new AudioContext(), o = c.createOscillator(); o.connect(c.destination); o.start(); o.stop(c.currentTime + 0.4); } catch (e) { } }
+    }
+  } else t = Math.floor((Date.now() - st) / 1000);
+  if (txt === undefined) { t = Math.max(0, t); const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60; txt = (h ? pad(h) + ":" : "") + pad(m) + ":" + pad(s); }
+  document.querySelectorAll("[data-clock]").forEach(e => e.textContent = txt);
+}
+
+// ═════════════ Home ═════════════
+function taskRow(i, t, compact) {
+  let tag = "";
+  if (t.due) {
+    const left = diffD(toD(t.due), TODAY);
+    tag = chip(left >= 0 ? daysTxt(left) : `${-left}d overdue`, left < 1 ? "bad" : (left <= 3 ? "warn" : "muted"));
+  }
+  const subj = (!compact && t.course) ? `<span class="muted"><span class="sdot" style="background:${col(t.course)}"></span>${esc(short(t.course))}</span>` : "";
+  return `<div class="task${t.done ? " done" : ""}"><input type="checkbox" data-chg="taskDone" data-i="${i}"${t.done ? " checked" : ""}>
+    <div class="t"><b>${esc(t.title)}</b> ${subj} ${tag}</div>${compact ? "" : `<button class="x" title="Delete task" data-act="delTask" data-i="${i}">✕</button>`}</div>`;
+}
+function pageHome() {
+  const hr = now().getHours();
+  const hello = hr < 12 ? "Good morning" : (hr < 17 ? "Good afternoon" : "Good evening");
+  const end = etD() || TODAY, start = toD(TERM_START);
+  const termPct = Math.max(0, Math.min(1, diffD(TODAY, start) / Math.max(1, diffD(end, start))));
+  const etLeft = Math.max(0, diffD(end, TODAY)), o2 = oppe2D(), o2Left = o2 ? diffD(o2, TODAY) : null;
+  const [cg] = cgpa(), cr = creditsDone(), wk = weekHours(), streak = studyStreak();
+  let chips = "";
+  if (o2Left !== null && o2Left >= 0) chips += `<span class="hchip">OPPE 2 · ${o2Left}d</span>`;
+  chips += `<span class="hchip">End Term · ${etLeft}d</span>`;
+  const nxt = upcoming(1);
+  if (nxt.length) chips += `<span class="hchip">Next: ${esc(nxt[0][0].event)} · ${daysTxt(nxt[0][1])}</span>`;
+  const running = S.study_timer && S.study_timer.start_ts;
+  let h = "";
+  if (S.settings.fresh && !S.settings.hide_import_hint) h += `<div class="hint">${ic("up")}<div class="t"><b>Welcome!</b> <span class="muted">Add your name and past grades on the Degree page, or restore a backup there if you already have one.</span></div>
+    <button class="btn pri sm" data-act="go" data-v="Degree" >Go to Degree</button><button class="x" data-act="hideHint">✕</button></div>`;
+  h += `<div class="grid g-21"><div class="hero2"><div><div class="hero2-k">${WDL[wday(TODAY)]}, ${TODAY.getDate()} ${MONTH[TODAY.getMonth()]} · Term 2</div>
+    <div class="hero2-t">${S.settings.name ? `${hello},<br>${esc(S.settings.name)}.` : `${hello}.`}</div><div>${chips}</div><div class="hero2-sprig">${SPRIG}</div></div>
+    <div>${ringSvg(termPct, Math.floor(termPct * 100) + "%", "of term done")}</div></div>
+    <div class="focusbox"><div class="focus2-h">Focus</div><div class="focus2-s">${running ? "Session running" : "Pick a subject and start a timer"}</div>${focusWidget("home", true)}</div></div>`;
+  // stat strip
+  const segs = Array.from({ length: 36 }, (_, i) => `<span class="seg${i < Math.floor(cr / 4) ? " on" : ""}"></span>`).join("");
+  const ws = addD(TODAY, -wday(TODAY)), dgoal = Number(S.settings.daily_goal_hrs || 3), hToday = dayHours(TODAY_S);
+  let dots = "", met = 0;
+  for (let i = 0; i < 7; i++) {
+    const d = addD(ws, i), hh = dayHours(iso(d)), f = hh / Math.max(dgoal, 0.1);
+    if (f >= 1) met++;
+    const lvl = hh <= 0 ? 0 : (f < 0.5 ? 1 : (f < 1 ? 2 : 3));
+    dots += `<div class="heat"><span class="hd l${lvl}${diffD(d, TODAY) === 0 ? " today" : ""}" title="${fDM(d)}: ${r2(hh)} h"></span><small>${"MTWTFSS"[i]}</small></div>`;
+  }
+  h += `<div class="grid g3" style="margin-top:16px">
+    <div class="tile2"><div class="kpi-l">CGPA</div><div class="big2">${cg ? cg.toFixed(2) : "—"}</div><div class="muted">${cg ? "Term 1 locked in" : "Add Term 1 grades on Degree"}</div></div>
+    <div class="tile2"><div class="kpi-l">Credits · ${cr} of 142</div><div class="segs">${segs}</div><div class="muted">Each block is one 4-credit course</div></div>
+    <div class="tile2"><div class="kpi-l">Today · ${r2(hToday).toFixed(1)} / ${dgoal} h goal</div><div class="heatrow">${dots}</div><div class="muted">Goal met ${met}/7 days · ${wk.toFixed(1)} h this week · ${streak}-day streak</div></div></div>`;
+  // subjects
+  const cur = current();
+  h += `<div class="sec2">Subjects</div><div class="grid g4">`;
+  for (const c of cur) {
+    const el = eligibility(c), nd = needForTarget(c), tg = targetOf(c);
+    const hasSc = ruleFor(c.id).fields.some(f => num(c[f]) !== null);
+    const gt = hasSc ? predictedGrade(c) : "–";
+    let need, bar;
+    if (!hasSc) { const rd = readiness(c.id); need = `Readiness ${rd.pct.toFixed(0)}% · no scores yet`; bar = rd.pct; }
+    else if (nd.need === null) { need = `${tg} out of reach`; bar = 100; }
+    else if (nd.need === 0) { need = `${tg} secured`; bar = 0; }
+    else { need = `${nd.need.toFixed(0)}% in End Term → ${tg}`; bar = nd.need; }
+    const flag = el.et_ok === false ? `<div style="color:var(--bad);font-weight:700;font-size:0.8rem">Eligibility issue</div>` : "";
+    h += `<div class="sub2" style="--c:${col(c.id)}" data-act="openCourse" data-v="${c.id}"><div class="sub2-top"><div class="sub2-ill">${illus(c.id)}</div><div class="sub2-g">${gt}</div></div>
+      <div class="sub2-n">${esc(short(c.id))}</div>${flag}<div class="sub2-bar"><span style="width:${bar.toFixed(0)}%"></span></div><div class="sub2-need">${need}</div></div>`;
+  }
+  h += `</div>`;
+  // today + timeline
+  const plan = planFor(TODAY);
+  const planH = Object.entries(plan).filter(([, v]) => v).map(([s, v]) => `<span class="hchip dark">${s}: ${esc(v)}</span>`).join("");
+  const openT = S.tasks.map((t, i) => [i, t]).filter(p => !p[1].done).sort((a, b) => (a[1].due || "9999") < (b[1].due || "9999") ? -1 : 1).slice(0, 4);
+  const notes = homeTodos().slice(0, 2);
+  let today = `<div class="sec2" style="margin-top:0">Today</div>`;
+  if (planH) today += `<div style="margin-bottom:8px">${planH}</div>`;
+  today += openT.map(([i, t]) => taskRow(i, t, true)).join("");
+  today += notes.map(([, m]) => `<div class="muted" style="margin-top:6px">• ${esc(m)}</div>`).join("");
+  if (!planH && !openT.length && !notes.length) today += `<div class="empty">${FREE_SVG("#4f5f2a")}<div class="muted">Nothing due. A good time to revise or try a mock.</div></div>`;
+  const evs = upcoming(5);
+  let tl = "";
+  if (evs.length) {
+    const maxd = Math.max(...evs.map(e => e[1])) || 1;
+    evs.forEach(([ev, d], k) => {
+      tl += `<div class="tl-pt" style="left:${(4 + d / maxd * 90).toFixed(1)}%"><span class="tl-dot"></span><div class="tl-lab ${k % 2 ? "down" : "up"}"><b>${esc(ev.event)}</b><br><small>${fDM(toD(ev.date))} · ${daysTxt(d)}</small></div></div>`;
+    });
+  }
+  h += `<div class="grid g-12" style="margin-top:16px"><div class="tile2">${today}</div>
+    <div class="tile2"><div class="sec2" style="margin-top:0">On the horizon</div>${evs.length ? `<div class="tl"><div class="tl-line"></div>${tl}</div>` : `<div class="muted">Nothing scheduled.</div>`}</div></div>`;
+  return h;
+}
+function headsUp() {
+  const items = dueSoon(), eve = examEve();
+  if ((!items.length && !eve) || sessionStorage.getItem("rem_hidden")) return "";
+  let rows = items.slice(0, 3).map(([t, d]) => {
+    const when = d < 0 ? "overdue" : daysTxt(d), bad = d <= 0;
+    return `<div class="rt-i"><span class="t"><i class="rt-dot" style="background:var(--${bad ? "bad" : "warn"})"></i>${esc(t)}</span><span class="rt-w" style="background:var(--${bad ? "bad" : "warn"}-bg);color:var(--${bad ? "bad" : "warn"})">${when}</span></div>`;
+  }).join("");
+  if (items.length > 3) rows += `<div class="rt-i muted">+${items.length - 3} more on Planner</div>`;
+  if (eve) {
+    const [lbl, d] = eve, key = iso(d);
+    const store = ((S.study_plan.eve || {})[key]) || {};
+    rows += `<div class="rt-i" style="font-weight:800;border-top:1px solid var(--line)">${lbl} ${daysTxt(diffD(d, TODAY))}: checklist</div>` +
+      EVE_ITEMS.map((it, k) => `<label class="rt-c"><input type="checkbox" data-chg="eve" data-d="${key}" data-k="${k}"${store[k] ? " checked" : ""}>${esc(it)}</label>`).join("");
+  }
+  return `<div class="rem-row"><div class="remtab"><div class="rt-h">${BELL_SVG("#7a8a45")} Heads up${items.length ? " · " + items.length : ""}</div>${rows}<button class="x" data-act="hideRem" title="Hide until you open the app again">✕</button></div></div>`;
+}
+
+// ═════════════ Courses ═════════════
+function pageCourses() {
+  const all = currentAll();
+  if (!all.length) return `<div class="alert alert-info">No current-term courses found. Add them on the Degree page.</div>`;
+  if (!all.find(c => c.id === U.crsSel)) U.crsSel = all[0].id;
+  const c = all.find(x => x.id === U.crsSel), rule = ruleFor(c.id), MX = EXAM_MAX();
+  const yn = v => v === null || v === undefined ? "" : (v ? "yes" : "no");
+  const eo = v => opt("", "Not sure yet", v === "") + opt("yes", "Yes", v === "yes") + opt("no", "No", v === "no");
+  let left = `<h2 style="margin:0 0 12px">${esc(c.name)}</h2>
+    <div style="font-weight:700;margin-bottom:6px">Eligibility <span class="muted">(as shown on your student portal)</span></div>
+    <div class="grid g2" style="margin-bottom:4px"><div><label class="f">Eligible for End Term?</label><select class="in" data-chg="crsElig" data-f="et_elig">${eo(yn(c.et_elig))}</select></div>
+    ${c.id === "t2_py" ? `<div><label class="f">Eligible for OPPE 2?</label><select class="in" data-chg="crsElig" data-f="oppe2_elig">${eo(yn(c.oppe2_elig))}</select></div>` : "<div></div>"}</div>
+    <div class="muted" style="margin-bottom:16px">See the Criteria page for the rules.</div>
+    <div style="font-weight:700;margin-bottom:6px">Exams <span class="muted">(leave blank until results are out)</span></div>
+    <div class="grid" style="grid-template-columns:repeat(${rule.fields.length + 1},1fr);margin-bottom:14px">`;
+  for (const f of rule.fields) {
+    const mx = MX[f] || 100;
+    left += `<div><label class="f">${FIELD_LABEL[f]} /${mx}</label><input class="in" type="number" min="0" max="${mx}" step="0.5" placeholder="—" value="${num(c[f]) === null ? "" : num(c[f])}" data-chg="crsNum" data-f="${f}" data-max="${mx}"></div>`;
+  }
+  left += `<div><label class="f">Bonus (max ${rule.bonus_cap})</label><input class="in" type="number" min="0" max="${rule.bonus_cap}" step="0.5" value="${Math.min(rule.bonus_cap, num(c.bonus) || 0)}" data-chg="crsNum" data-f="bonus" data-max="${rule.bonus_cap}"></div></div>`;
+  const fg = c.status === "Completed" ? c.grade : "";
+  left += `<div class="grid g2"><div><label class="f">Target grade</label><select class="in" data-chg="crsTarget">${GRADE_CUTOFFS.map(([g]) => opt(g, g, g === targetOf(c))).join("")}</select></div>
+    <div><label class="f">Final grade (once released)</label><select class="in" data-chg="crsFinal">${opt("", "Not out yet", !fg)}${Object.keys(GRADE_POINTS).map(g => opt(g, g, g === fg)).join("")}</select></div></div>
+    <details class="exp"><summary>Score settings</summary><p class="muted">Your old tracker stored quiz and End Term scores out of 50. If the portal shows them out of 100, switch here.</p>
+    <div class="seg-c">${[50, 100].map(m => `<button class="${Number(MX.q1) === m ? "on" : ""}" data-act="examMax" data-v="${m}">Out of ${m}</button>`).join("")}</div></details>`;
+  const s = score(c, MX), el = eligibility(c), rd = readiness(c.id);
+  let chips = eligChip("End Term eligible", el.et_ok);
+  if (c.id === "t2_py") chips += eligChip("OPPE 1 eligible", el.oppe1_ok) + eligChip("OPPE 2 eligible", el.oppe2_ok);
+  let right = `<div class="card"><div class="kpi-l">${s.final ? "Final score" : "Points banked so far (out of 100)"}</div>
+    <div style="display:flex;align-items:baseline;gap:14px"><div class="kpi-v">${s.total.toFixed(1)}</div><div class="kpi-v" style="color:var(--p)">${s.final ? s.grade : ""}</div></div>
+    <div class="muted">${rd.line}</div><div style="margin-top:8px">${chips}</div>${s.note ? `<div class="alert alert-warn">${s.note}</div>` : ""}
+    <div class="muted" style="margin-top:10px;font-size:0.78rem">${FORMULA_TEXT[rule.kind]}</div></div>
+    <h3 style="margin:18px 0 8px">What you need in the End Term</h3>`;
+  const miss = s.missing.filter(f => f !== "et"), dflt = defaultAssume(c);
+  U.assume[c.id] = U.assume[c.id] || {};
+  const assume = {};
+  if (miss.length) {
+    right += `<div class="muted" style="margin-bottom:6px">These scores aren't in yet. Set what you expect:</div><div class="grid" style="grid-template-columns:repeat(${miss.length},1fr);margin-bottom:10px">`;
+    for (const f of miss) {
+      const v = U.assume[c.id][f] !== undefined ? U.assume[c.id][f] : Math.round(dflt[f] !== undefined ? dflt[f] : 60);
+      assume[f] = v;
+      right += `<div><label class="f">Expected ${FIELD_LABEL[f]} %: <b data-out="as_${f}">${v}</b></label><input type="range" min="0" max="100" value="${v}" data-inp="assumeOut" data-chg="assume" data-f="${f}"></div>`;
+    }
+    right += `</div>`;
+  }
+  const mxEt = MX.et || 100;
+  const rows = neededEndTerm(c, MX, assume).map(r => {
+    let v, k;
+    if (r.need === null) { v = "not reachable"; k = "bad"; }
+    else if (r.need === 0) { v = "secured ✓"; k = "ok"; }
+    else { v = `${r.need.toFixed(1)}%  ·  ${(r.need / 100 * mxEt).toFixed(1)}/${mxEt}`; k = r.need > 80 ? "warn" : "muted"; }
+    return `<div class="row" style="${r.grade === targetOf(c) ? "font-weight:800" : ""}"><div><b>${r.grade}</b> <span class="muted">≥ ${r.cutoff} · ${GRADE_MEANING[r.grade]}</span></div>${chip(v, k)}</div>`;
+  }).join("");
+  right += `<div class="card">${rows}</div><div class="muted" style="margin-top:8px">Notes and links for this subject are on the Notes page.</div>`;
+  return pills("crsSel", c.id) + `<div class="grid g-32" style="gap:28px"><div>${left}</div><div>${right}</div></div>`;
+}
+
+// ═════════════ Tasks ═════════════
+const subjOptions = (withNone, sel) => (withNone ? opt("", "None", !sel) : "") + currentAll().map(c => opt(c.id, short(c.id), c.id === sel)).join("");
+const addTaskForm = () => `<form data-form="addTask"><div class="fr"><div><label class="f">Task</label><input class="in" name="title" placeholder="e.g. Revise Stats 2 week 7" required></div></div>
+  <div class="fr grid g2"><div><label class="f">Subject</label><select class="in" name="course">${subjOptions(true)}</select></div>
+  <div><label class="f">Due</label><input class="in" type="date" name="due" value="${iso(addD(TODAY, 1))}"></div></div>
+  <button class="btn pri w" type="submit">Add task</button></form>`;
+function pageTasks() {
+  const open = S.tasks.map((t, i) => [i, t]).filter(p => !p[1].done).sort((a, b) => (a[1].due || "9999") < (b[1].due || "9999") ? -1 : 1);
+  const done = S.tasks.map((t, i) => [i, t]).filter(p => p[1].done);
+  let a = `<div class="sec2" style="margin-top:0">To do · ${open.length}</div>`;
+  a += open.length ? `<div class="card">${open.map(([i, t]) => taskRow(i, t, false)).join("")}</div>`
+    : `<div class="card empty">${FREE_SVG("#4f5f2a")}<div class="muted">Nothing pending. Add a task on the right.</div></div>`;
+  if (done.length) a += `<details class="exp"><summary>Done · ${done.length}</summary>${done.map(([i, t]) => taskRow(i, t, false)).join("")}<button class="btn sm" style="margin-top:8px" data-act="clearDone">Clear done tasks</button></details>`;
+  return `<div class="grid g-21" style="gap:28px"><div>${a}</div><div><div class="sec2" style="margin-top:0">New task</div><div class="card">${addTaskForm()}</div></div></div>`;
+}
+
+// ═════════════ Notes ═════════════
+function pageNotes() {
+  const all = currentAll();
+  if (!all.length) return `<div class="alert alert-info">No current-term courses.</div>`;
+  if (!all.find(c => c.id === U.notesSel)) U.notesSel = all[0].id;
+  const sel = U.notesSel, txt = S.notes[sel] || "", edited = S.notes[sel + "::edited"] || "";
+  const mine = S.my_links[sel] || [];
+  const words = txt.trim() ? txt.trim().split(/\s+/).length : 0;
+  const links = mine.map((l, i) => {
+    let dom = l.url; try { dom = new URL(l.url).hostname.replace(/^www\./, ""); } catch (e) { }
+    return `<div style="display:flex;align-items:center;gap:6px"><a class="lnk" href="${esc(l.url)}" target="_blank" rel="noopener"><div class="lnk-b">${esc((l.title.trim()[0] || "•").toUpperCase())}</div>
+      <div style="min-width:0"><div class="lnk-t">${esc(l.title)}</div><div class="lnk-d">${esc(dom)} ↗</div></div></a><button class="x" data-act="delLink" data-i="${i}" title="Remove link">✕</button></div>`;
+  }).join("");
+  return pills("notesSel", sel) + `<div class="grid g-32" style="gap:24px">
+    <div class="note-card"><div class="nt-h"><div class="dot">${illus(sel)}</div><div><div class="nt-t">${esc(short(sel))} notes</div>
+      <div class="muted" id="note_meta">${words} words · ${edited ? "last edited " + esc(edited) : "saves as you type"}</div></div></div>
+      <textarea data-inp="note" placeholder="Write anything here: key ideas, formulas, doubts, what to revise before the End Term…">${esc(txt)}</textarea></div>
+    <div class="card"><h4>Resources <span class="lib-n">${mine.length}</span></h4>
+      ${mine.length ? links : `<div class="muted" style="padding:4px 2px 8px">Nothing saved yet. Add a lecture PDF, video or practice set below.</div>`}
+      <form class="addbox" data-form="addLink"><div style="font-weight:700;margin-bottom:8px">＋ Add a resource link</div>
+      <div class="fr"><div><label class="f">Title</label><input class="in" name="title" placeholder="e.g. Week 9 lecture PDF" required></div>
+      <div><label class="f">Link</label><input class="in" name="url" placeholder="https://…" required></div></div>
+      <button class="btn pri w" type="submit">Save link</button></form></div></div>`;
+}
+// ═════════════ Planner ═════════════
+function monthCal(y, m) {
+  const evmap = {};
+  for (const e of allEvents()) { const d = toD(e.date); if (d.getFullYear() === y && d.getMonth() === m) (evmap[d.getDate()] = evmap[d.getDate()] || []).push(e); }
+  const first = new Date(y, m, 1), days = new Date(y, m + 1, 0).getDate();
+  let cells = Array(wday(first)).fill(0).concat(Array.from({ length: days }, (_, i) => i + 1));
+  while (cells.length % 7) cells.push(0);
+  let body = "";
+  for (let r = 0; r < cells.length; r += 7) {
+    body += "<tr>" + cells.slice(r, r + 7).map(d => {
+      if (!d) return "<td></td>";
+      const evs = evmap[d] || [], isT = diffD(new Date(y, m, d), TODAY) === 0;
+      return `<td><div class="d${isT ? " td" : ""}${evs.length ? " ev" : ""}" title="${esc(evs.map(e => e.event).join(" · "))}">${d}${evs.length ? "<i></i>" : ""}</div></td>`;
+    }).join("") + "</tr>";
+  }
+  return `<div class="card"><h4>${MONTH[m]} ${y}</h4><table class="cal" style="width:100%;border-collapse:collapse"><tr>${"MTWTFSS".split("").map(n => `<th class="muted" style="font-size:0.75rem;padding:4px">${n}</th>`).join("")}</tr>${body}</table></div>`;
+}
+function pagePlanner() {
+  const m1 = new Date(TODAY.getFullYear(), TODAY.getMonth(), 1), m2 = new Date(TODAY.getFullYear(), TODAY.getMonth() + 1, 1);
+  const up = upcoming(8).map(([e, d]) => `<div class="row"><div><b>${esc(e.event)}</b><div class="muted">${fADM(toD(e.date))} ${toD(e.date).getFullYear()}</div></div>${chip(daysTxt(d), d <= 3 ? "bad" : (d <= 10 ? "warn" : "muted"))}</div>`).join("") || `<div class="muted">Nothing upcoming.</div>`;
+  let h = `<div class="grid g-211">${monthCal(m1.getFullYear(), m1.getMonth())}${monthCal(m2.getFullYear(), m2.getMonth())}<div class="card"><h4>Upcoming</h4>${up}</div></div>`;
+  // reminders + term dates
+  const mine = S.reminders.map((r, i) => [i, r]).filter(p => toD(p[1].date) >= addD(TODAY, -7)).sort((a, b) => a[1].date < b[1].date ? -1 : 1);
+  const remList = mine.map(([i, r]) => `<div class="row"><div>${ic("bell")} <b>${esc(r.event)}</b> <span class="muted">· ${fDM(toD(r.date))}</span></div><button class="x" data-act="delRem" data-i="${i}">✕</button></div>`).join("");
+  const types = ["exam", "oppe", "deadline", "activity"];
+  const dates = S.timeline.map((e, i) => `<tr><td><input class="in" value="${esc(e.event)}" data-chg="tl" data-i="${i}" data-f="event"></td>
+    <td><input class="in" type="date" value="${e.date}" data-chg="tl" data-i="${i}" data-f="date"></td>
+    <td><select class="in" data-chg="tl" data-i="${i}" data-f="type">${types.map(t => opt(t, t, t === (e.type || "exam"))).join("")}</select></td>
+    <td><button class="x" data-act="delTl" data-i="${i}">✕</button></td></tr>`).join("");
+  h += `<div class="grid g2" style="margin-top:20px;gap:24px"><div><h3 style="margin:0 0 10px">Add a reminder</h3><div class="card">${remForm()}${remList ? `<div style="margin-top:10px">${remList}</div>` : ""}</div></div>
+    <div><h3 style="margin:0 0 4px">Official term dates</h3><div class="muted" style="margin-bottom:8px">Edit if IITM changes a date. Changes save straight away.</div>
+    <div class="card"><table class="t"><tr><th>Event</th><th>Date</th><th>Type</th><th></th></tr>${dates}</table>
+    <button class="btn sm" style="margin-top:8px" data-act="addTl">${ic("plus")} Add date</button></div></div></div>`;
+  h += `<div class="sec2">Study planner</div>` + planner();
+  return h;
+}
+const remForm = () => `<form data-form="addRem"><div class="fr"><div><label class="f">What</label><input class="in" name="event" placeholder="e.g. Python W9 assignment due" required></div>
+  <div><label class="f">When</label><input class="in" type="date" name="date" value="${iso(addD(TODAY, 3))}"></div></div><button class="btn pri w" type="submit">Add reminder</button></form>`;
+function planner() {
+  if (!U.ttMonth) U.ttMonth = new Date(TODAY.getFullYear(), TODAY.getMonth(), 1);
+  const m = U.ttMonth, last = new Date(m.getFullYear(), m.getMonth() + 1, 0);
+  const weeks = []; let ws = addD(m, -wday(m));
+  while (ws <= last) { weeks.push(ws); ws = addD(ws, 7); }
+  let cur = weeks.find(w => TODAY >= w && TODAY <= addD(w, 6)) || weeks[0];
+  if (U.ttWeek && weeks.find(w => iso(w) === U.ttWeek)) cur = toD(U.ttWeek);
+  const days = Array.from({ length: 7 }, (_, i) => addD(cur, i));
+  const optsL = ["", ...currentAll().map(c => short(c.id)), "Revision", "Mock test", "Break", "OPPE 2", "End Term"];
+  let h = `<div style="display:grid;grid-template-columns:1fr 4fr 1fr;align-items:center;gap:10px;margin-bottom:12px">
+    <button class="btn" data-act="ttMonth" data-v="-1">${ic("left")} Previous</button><div class="tt-m">${MONTH[m.getMonth()]} ${m.getFullYear()}</div>
+    <button class="btn" data-act="ttMonth" data-v="1">Next ${ic("right")}</button></div>
+    <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px"><div class="seg-c">${weeks.map(w => `<button class="${iso(w) === iso(cur) ? "on" : ""}" data-act="ttWeek" data-v="${iso(w)}">${fDM(w)} – ${fDM(addD(w, 6))}</button>`).join("")}</div>
+    <div class="seg-c"><button class="${U.ttTab === "mine" ? "on" : ""}" data-act="ttTab" data-v="mine">My plan</button><button class="${U.ttTab === "sugg" ? "on" : ""}" data-act="ttTab" data-v="sugg">Suggested plan</button></div></div>`;
+  const head = `<tr><th>Slot</th>${days.map(d => `<th${diffD(d, TODAY) === 0 ? ' style="color:var(--p)"' : ""}>${WD[wday(d)]} ${fDM(d)}</th>`).join("")}</tr>`;
+  if (U.ttTab === "mine") {
+    const body = SLOTS.map(sl => `<tr><td><b>${sl}</b></td>${days.map(d => {
+      const v = planFor(d)[sl] || "";
+      const list = optsL.includes(v) ? optsL : optsL.concat([v]);
+      return `<td class="${diffD(d, TODAY) === 0 ? "today-c" : ""}"><select class="in" data-chg="plan" data-d="${iso(d)}" data-s="${sl}">${list.map(o => opt(o, o || "—", o === v)).join("")}</select></td>`;
+    }).join("")}</tr>`).join("");
+    h += `<div class="card tt-wrap"><table class="t tt">${head}${body}</table></div><div class="muted" style="margin-top:6px">Pick a subject for each part of the day. Changes save straight away, and today's plan shows on Home.</div>`;
+  } else {
+    const body = SLOTS.map(sl => `<tr><td><b>${sl}</b></td>${days.map(d => `<td class="${diffD(d, TODAY) === 0 ? "today-c" : ""}">${esc(suggestedPlan(d)[sl] || "")}</td>`).join("")}</tr>`).join("");
+    h += `<div class="card tt-wrap"><table class="t tt">${head}${body}</table></div>
+      <div class="muted" style="margin:8px 0">Until OPPE 2: balanced weeks with Python every evening in the last 7 days and a mock on weekends. After OPPE 2: rotate all four subjects (Python still counts for 40% in its End Term), mock tests on alternate evenings, and a light day before the End Term. Only a suggestion; nothing changes unless you copy it.</div>
+      <button class="btn" data-act="copyPlan" data-v="${iso(cur)}">${ic("copy")} Copy this week into My plan</button>`;
+  }
+  return h;
+}
+
+// ═════════════ Study ═════════════
+function pageStudy() {
+  const all = currentAll(), day = S.study_log[TODAY_S] || {};
+  const rows = [];
+  for (let i = 13; i >= 0; i--) { const d = addD(TODAY, -i); rows.push({ label: fDM(d), parts: { ...(S.study_log[iso(d)] || {}) } }); }
+  const any = rows.some(r => Object.values(r.parts).some(v => v > 0));
+  const wk = weekHours(), goal = Number(S.settings.weekly_goal_hrs || 15);
+  let a = `<h3 style="margin:0 0 10px">Study timer</h3><div class="card">${focusWidget("study", false)}</div>
+    <details class="exp"><summary>Log hours by hand · ${fDM(TODAY)}</summary><div class="grid" style="grid-template-columns:repeat(${Math.max(1, all.length)},1fr);margin:10px 0">
+    ${all.map(c => `<div><label class="f">${esc(short(c.id))}</label><input class="in" type="number" min="0" max="24" step="0.25" value="${Number(day[c.id] || 0)}" data-hours="${c.id}"></div>`).join("")}</div>
+    <button class="btn pri" data-act="saveHours">Save hours</button></details>
+    <h3 style="margin:20px 0 10px">Last 14 days</h3><div class="card">${any ? barChart(rows) + legend(all.map(c => c.id)) : `<div class="muted">No study logged in the last two weeks yet.</div>`}</div>
+    <div class="grid g2" style="margin-top:14px"><div><label class="f">Daily study goal (hours)</label><input class="in" type="number" min="0.5" max="16" step="0.5" value="${Number(S.settings.daily_goal_hrs || 3)}" data-chg="goal" data-f="daily_goal_hrs"></div>
+    <div><label class="f">Weekly study goal (hours)</label><input class="in" type="number" min="1" max="80" step="1" value="${goal}" data-chg="goal" data-f="weekly_goal_hrs"></div></div>
+    <div class="prog-t">This week: ${wk.toFixed(1)} of ${goal} h · ${studyStreak()}-day streak</div><div class="bar"><span style="width:${Math.min(100, wk / Math.max(goal, 0.1) * 100)}%"></span></div>`;
+  let b = "";
+  const cls = S.study_plan.checklists || {}, custom = S.study_plan.custom_checklists || {};
+  for (const [key, label, icn] of [["oppe2", "OPPE 2 checklist", "code"], ["endterm", "End Term checklist", "cap"]]) {
+    const items = CHECKLIST_ITEMS[key].concat(custom[key] || []), store = cls[key] || {};
+    const dn = items.filter(it => store[it]).length;
+    b += `<h3 style="margin:0 0 10px">${ic(icn)} ${label} <span class="lib-n">${dn}/${items.length}</span></h3><div class="card" style="margin-bottom:18px">
+      ${items.map(it => `<label class="task"><input type="checkbox" data-chg="ck" data-k="${key}" data-it="${esc(it)}"${store[it] ? " checked" : ""}><span class="t">${esc(it)}</span></label>`).join("")}
+      <form data-form="addCk" data-k="${key}" style="display:flex;gap:8px;margin-top:8px"><input class="in" name="item" placeholder="Add your own item…" required><button class="btn" type="submit">Add</button></form></div>`;
+  }
+  let h = `<div class="grid g-32" style="gap:28px"><div>${a}</div><div>${b}</div></div>`;
+  // revision tracker
+  if (!all.find(c => c.id === U.revSel)) U.revSel = all.length ? all[0].id : null;
+  if (U.revSel) {
+    const sp = (S.study_plan.progress || {})[U.revSel] || {};
+    let done = 0;
+    const trs = Array.from({ length: 12 }, (_, k) => {
+      const w = "W" + (k + 1), r = sp[w] || {};
+      if (r.theory) done++;
+      return `<tr><td><b>${w}</b></td><td><input type="checkbox" data-chg="rev" data-w="${w}" data-f="theory"${r.theory ? " checked" : ""}></td>
+        <td><input class="in" type="number" min="0" step="1" style="max-width:90px" value="${Number(r.pyqs || 0)}" data-chg="rev" data-w="${w}" data-f="pyqs"></td>
+        <td><input class="in" value="${esc(r.notes || "")}" placeholder="—" data-chg="rev" data-w="${w}" data-f="notes"></td></tr>`;
+    }).join("");
+    h += `<div class="sec2">Revision tracker (week by week)</div>${pills("revSel", U.revSel)}
+      <div class="card"><table class="t"><tr><th style="width:60px">Week</th><th style="width:80px">Revised</th><th style="width:110px">PYQs done</th><th>Weak topics</th></tr>${trs}</table>
+      <div class="prog-t">${esc(short(U.revSel))}: ${done}/12 weeks revised · saves as you go</div><div class="bar"><span style="width:${done / 12 * 100}%"></span></div></div>`;
+  }
+  h += mockLog();
+  return h;
+}
+function mockLog() {
+  const all = currentAll();
+  let f = `<form class="card" data-form="addMock"><div class="fr grid g2"><div><label class="f">Subject</label><select class="in" name="course">${subjOptions(false)}</select></div>
+    <div><label class="f">Type</label><select class="in" name="kind">${["Mock test", "PYQ paper", "Practice set"].map(k => opt(k, k)).join("")}</select></div></div>
+    <div class="fr grid g2"><div><label class="f">Score %</label><input class="in" type="number" name="score" min="0" max="100" step="1" value="60"></div>
+    <div><label class="f">Date</label><input class="in" type="date" name="date" value="${TODAY_S}"></div></div>
+    <div class="fr"><div><label class="f">Note (optional)</label><input class="in" name="note" placeholder="e.g. lost marks on eigenvalues"></div></div>
+    <button class="btn pri w" type="submit">Log score</button></form>`;
+  let v;
+  if (!S.mocks.length) v = `<div class="muted">Log your mock tests and past papers here to see if you're improving before the End Term.</div>`;
+  else {
+    let tiles = "";
+    for (const c of all) {
+      const rs = S.mocks.filter(m => m.course === c.id).sort((a, b) => a.date < b.date ? -1 : 1);
+      if (!rs.length) continue;
+      const last = Number(rs[rs.length - 1].score), prev = rs.length > 1 ? Number(rs[rs.length - 2].score) : null;
+      const tr = prev === null ? "" : (last >= prev ? `<span style="color:var(--ok)">▲ ${(last - prev >= 0 ? "+" : "") + (last - prev).toFixed(0)}</span>` : `<span style="color:var(--bad)">▼ ${(last - prev).toFixed(0)}</span>`);
+      tiles += `<div class="tile2" style="padding:12px 16px;border-top:4px solid ${col(c.id)}"><div class="muted" style="font-size:0.78rem;font-weight:700">${esc(short(c.id))}</div>
+        <div style="font-size:1.5rem;font-weight:800">${last.toFixed(0)}% <small style="font-size:0.8rem">${tr}</small></div><div class="muted" style="font-size:0.75rem">${rs.length} logged · best ${Math.max(...rs.map(m => Number(m.score))).toFixed(0)}%</div></div>`;
+    }
+    const series = all.map(c => ({ cid: c.id, pts: S.mocks.filter(m => m.course === c.id).map(m => ({ date: m.date, score: Number(m.score) })) })).filter(s => s.pts.length);
+    const recent = S.mocks.map((m, i) => [i, m]).sort((a, b) => a[1].date < b[1].date ? 1 : -1).slice(0, 6).map(([i, m]) =>
+      `<div class="row"><div><span class="sdot" style="background:${col(m.course)}"></span><b>${esc(short(m.course))}</b> · ${esc(m.kind)} <span class="muted">· ${fDM(toD(m.date))}${m.note ? " · " + esc(m.note) : ""}</span></div><div>${chip(Number(m.score).toFixed(0) + "%")}<button class="x" data-act="delMock" data-i="${i}">✕</button></div></div>`).join("");
+    v = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:10px">${tiles}</div>
+      <div class="card">${lineChart(series)}${legend(series.map(s => s.cid))}</div><div class="card" style="margin-top:10px">${recent}</div>`;
+  }
+  return `<div class="sec2">Mock tests &amp; PYQs</div><div class="grid g-23" style="gap:24px;align-items:start">${f}<div>${v}</div></div>`;
+}
+
+// ═════════════ CGPA ═════════════
+function pageCgpa() {
+  const cur = current(), MX = EXAM_MAX();
+  const [cg, crDone] = cgpa();
+  const pred = Object.fromEntries(cur.map(c => [c.id, predictedGrade(c)]));
+  const [pcg] = cgpa(pred);
+  let h = `<div class="grid g3"><div class="tile2"><div class="kpi-l">CGPA now</div><div class="big2">${cg ? cg.toFixed(2) : "—"}</div><div class="muted">${crDone} credits graded</div></div>
+    <div class="tile2"><div class="kpi-l">Predicted after Term 2</div><div class="big2">${pcg ? pcg.toFixed(2) : "—"}</div><div class="muted">If your End Term matches your quiz average</div></div>
+    <div class="tile2"><div class="kpi-l">Term 2 credits</div><div class="big2">${cur.reduce((a, c) => a + Number(c.credits), 0)}</div><div class="muted">${cur.length} courses in progress</div></div></div>`;
+  if (U.cgTarget === null) U.cgTarget = Math.min(10, Math.round(((pcg || cg || 8) + 0.25) * 20) / 20);
+  const tgt = U.cgTarget;
+  h += `<div class="sec2">Reach a target CGPA</div><div class="card"><label class="f">Target CGPA after Term 2: <b data-out="cg">${tgt.toFixed(2)}</b></label>
+    <input type="range" min="4" max="10" step="0.05" value="${tgt}" data-inp="cgOut" data-chg="cgTarget"></div>`;
+  const rows = Object.fromEntries(cur.map(c => [c.id, Object.fromEntries(neededEndTerm(c, MX, defaultAssume(c)).map(r => [r.grade, r.need]))]));
+  const order = GRADE_CUTOFFS.map(g => g[0]).reverse();
+  const plan = {};
+  for (const c of cur) { const reach = order.filter(g => rows[c.id][g] !== null); plan[c.id] = reach.length ? reach[0] : null; }
+  let ok = cur.length > 0 && Object.values(plan).every(Boolean);
+  while (ok && (cgpa(plan)[0] || 0) + 1e-9 < tgt) {
+    let best = null;
+    for (const c of cur) {
+      const i = order.indexOf(plan[c.id]);
+      if (i + 1 < order.length && rows[c.id][order[i + 1]] !== null) {
+        const cost = rows[c.id][order[i + 1]];
+        if (!best || cost < best[0]) best = [cost, c.id, order[i + 1]];
+      }
+    }
+    if (!best) { ok = false; break; }
+    plan[best[1]] = best[2];
+  }
+  if (!ok) h += `<div class="alert alert-bad">${tgt.toFixed(2)} isn't reachable this term with your current marks. Try a lower target.</div>`;
+  else {
+    const mx = MX.et || 100;
+    const cards = cur.map(c => {
+      const g = plan[c.id], need = rows[c.id][g], da = defaultAssume(c);
+      const extra = c.id === "t2_py" && da.oppe2 !== undefined ? `<div class="muted" style="font-size:0.75rem">assumes OPPE 2 ≈ ${da.oppe2.toFixed(0)}%</div>` : "";
+      return `<div class="tile2" style="border-top:5px solid ${col(c.id)}"><div class="kpi-l">${esc(short(c.id))}</div><div style="display:flex;align-items:baseline;gap:10px"><div class="big2">${g}</div><div class="muted">${GRADE_POINTS[g]} pts</div></div>
+        <div style="font-weight:700">End Term ${need.toFixed(0)}% · ${(need * mx / 100).toFixed(1)}/${mx}</div>${extra}</div>`;
+    }).join("");
+    h += `<div class="muted" style="margin:12px 0 10px">The easiest set of grades that gets you to <b>${tgt.toFixed(2)}</b> (you'd land on ${cgpa(plan)[0].toFixed(2)}):</div>
+      <div class="grid" style="grid-template-columns:repeat(${Math.max(1, cur.length)},1fr)">${cards}</div>`;
+  }
+  const opts = Object.keys(GRADE_POINTS);
+  for (const c of cur) if (!U.sim[c.id]) U.sim[c.id] = opts.includes(pred[c.id]) ? pred[c.id] : "A";
+  const [sc, scr] = cgpa(U.sim);
+  const diff = sc && cg ? ` (${sc - cg >= 0 ? "+" : ""}${(sc - cg).toFixed(2)} from now)` : "";
+  h += `<div class="sec2">What-if simulator</div><div class="muted" style="margin-bottom:8px">Pick the grade you think you'll get in each course.</div>
+    <div class="grid" style="grid-template-columns:repeat(${Math.max(1, cur.length)},1fr);margin-bottom:14px">${cur.map(c => `<div><label class="f">${esc(short(c.id))}</label><select class="in" data-chg="sim" data-id="${c.id}">${opts.map(g => opt(g, g, g === U.sim[c.id])).join("")}</select></div>`).join("")}</div>
+    <div class="tile2"><div class="kpi-l">CGPA with these grades</div><div class="big2">${sc ? sc.toFixed(2) : "—"}</div><div class="muted">over ${scr} credits${diff}</div></div>`;
+  return h;
+}
+
+// ═════════════ Criteria ═════════════
+function pageCriteria() {
+  const cut = GRADE_CUTOFFS.map(([g, c]) => `<div class="row"><div><b>${g}</b> · ${GRADE_MEANING[g]}</div><div>${c}+ · ${GRADE_POINTS[g]} pts</div></div>`).join("");
+  const pol = currentAll().map(x => { const r = ruleFor(x.id); return `<div class="row" style="display:block"><b>${esc(x.name)}</b><div class="muted" style="margin-top:4px">${FORMULA_TEXT[r.kind]}</div><div class="muted">Bonus up to ${r.bonus_cap} marks, added only once T is 40 or more.</div></div>`; }).join("");
+  return `<div class="muted" style="margin:-8px 0 16px">From IITM's grading document (Jan 2026 edition). Rules can change each term, so check the latest grading document on your student portal.</div>
+  <div class="grid g2" style="gap:24px"><div><div class="card" style="margin-bottom:16px"><h4>End Term eligibility</h4>
+    <div class="row"><div><b>All four courses</b><div class="muted">Average of your best 5 of the first 7 weekly graded assignments must be at least 40/100. It only decides eligibility and is not part of your final score.</div></div></div>
+    <div class="row"><div><b>Python: OPPE 1</b><div class="muted">Weeks 1–4 assignments each 40 or more.</div></div></div>
+    <div class="row"><div><b>Python: OPPE 2</b><div class="muted">Weeks 5–8 assignments each 40 or more, and the assignment average above.</div></div></div>
+    <div class="row"><div><b>Python: passing</b><div class="muted">You need at least 40 in one OPPE, otherwise the grade is U.</div></div></div></div>
+    <div class="card"><h4>Grade bands</h4>${cut}<div class="row"><div><b>U</b> · Fail</div><div>below 40 · 0 pts</div></div></div></div>
+  <div><div class="card"><h4>Grading policy</h4>${pol}<div class="muted" style="margin-top:8px;font-size:0.8rem">F = End Term %, Q1/Q2 = quiz %, OPPE = programming exam %. T is your total out of 100.</div></div></div></div>`;
+}
+
+// ═════════════ Degree ═════════════
+function pageDegree() {
+  const cr = creditsDone(), [cg] = cgpa();
+  let lv = "", prev = 0;
+  for (const l of LEVELS) {
+    const got = Math.max(0, Math.min(cr, l.total) - prev), p = Math.round(got / l.credits * 100);
+    lv += `<div style="margin:10px 0 14px"><div style="display:flex;justify-content:space-between"><b>${l.name}</b><span class="muted">${got}/${l.credits} credits</span></div>
+      <div class="muted">${l.note}</div><div class="bar" style="margin-top:6px"><span style="width:${p}%"></span></div></div>`;
+    prev = l.total;
+  }
+  const byName = Object.fromEntries(S.courses.map(c => [c.name.toLowerCase(), c]));
+  const fl = FOUNDATION_COURSES.map(([nm, code]) => {
+    const c = byName[nm.toLowerCase()];
+    const st = c && c.status === "Completed" && !["", "U"].includes(c.grade) ? chip("Passed · " + c.grade, "ok") : (c ? chip("In progress", "warn") : chip("Not yet"));
+    return `<div class="row"><div><b>${nm}</b> <span class="muted">${code}</span></div>${st}</div>`;
+  }).join("");
+  const terms = [...new Set(S.courses.map(c => c.term || ""))].sort();
+  const tg = terms.map(t => { const g = termGpa(t); return `<div class="row"><b>${esc(t || "—")}</b><span>${g ? g.toFixed(2) : "—"}</span></div>`; }).join("");
+  let h = `<div class="grid g-32" style="gap:24px"><div><h3 style="margin:0 0 10px">Progress to the BS degree</h3><div class="card" style="margin-bottom:16px">${lv}<div class="muted">${cr} of 142 credits done. All 8 Foundation courses must be passed before any Diploma course.</div></div>
+    <div class="card"><h4>Foundation courses</h4>${fl}</div></div>
+    <div><div class="card"><div class="kpi-l">CGPA</div><div class="big2">${cg ? cg.toFixed(2) : "—"}</div><div class="muted" style="margin:6px 0 2px">GPA by term</div>${tg}</div>
+    <div class="muted" style="margin:8px 4px">Try grades and targets on the CGPA page.</div>
+    <div class="card" style="margin-top:14px"><h4>Your name</h4><input class="in" value="${esc(S.settings.name || "")}" data-chg="name" placeholder="Shown in the Home greeting"></div></div></div>`;
+  const lvls = ["Foundation", "Diploma", "BSc", "BS"], sts = ["In Progress", "Completed", "Planned"];
+  const trs = S.courses.map((c, i) => `<tr><td><input class="in" value="${esc(c.name)}" data-chg="crow" data-i="${i}" data-f="name"></td>
+    <td><input class="in" value="${esc(c.term || "")}" style="max-width:110px" data-chg="crow" data-i="${i}" data-f="term"></td>
+    <td><select class="in" data-chg="crow" data-i="${i}" data-f="level">${lvls.map(l => opt(l, l, l === (c.level || "Foundation"))).join("")}</select></td>
+    <td><input class="in" type="number" min="0" max="12" step="1" style="max-width:80px" value="${c.credits}" data-chg="crow" data-i="${i}" data-f="credits"></td>
+    <td><select class="in" data-chg="crow" data-i="${i}" data-f="status">${sts.map(s => opt(s, s, s === c.status)).join("")}</select></td>
+    <td><select class="in" data-chg="crow" data-i="${i}" data-f="grade">${opt("", "—", !c.grade)}${Object.keys(GRADE_POINTS).map(g => opt(g, g, g === c.grade)).join("")}</select></td>
+    <td><button class="x" data-act="delCourse" data-i="${i}" title="Remove course">✕</button></td></tr>`).join("");
+  h += `<div class="sec2">All courses</div><div class="muted" style="margin:-6px 0 10px">Fix past grades here, or add courses for future terms (e.g. Diploma). Marks for current courses are on the Courses page. Changes save straight away.</div>
+    <div class="card tt-wrap"><table class="t"><tr><th>Course</th><th>Term</th><th>Level</th><th>Credits</th><th>Status</th><th>Grade</th><th></th></tr>${trs}</table>
+    <button class="btn sm" style="margin-top:8px" data-act="addCourse">${ic("plus")} Add course</button></div>`;
+  h += `<div class="sec2" id="backup">Your data</div><div class="grid g2" style="gap:24px">
+    <div class="card"><h4>${ic("up")} Restore or import data</h4>
+      <div class="muted" style="margin-bottom:10px">Pick a backup file downloaded from this page, or the <b>data</b> folder of the older Streamlit version of this tracker. Imported data replaces what's in this browser.</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" data-act="pickFolder">${ic("up")} Choose data folder</button><button class="btn" data-act="pickFiles">Choose files</button></div></div>
+    <div class="card"><h4>${ic("down")} Backup</h4>
+      <div class="muted" style="margin-bottom:10px">Everything is saved in this browser on this computer. Download a backup now and then, and before clearing your browser's history or data.</div>
+      <button class="btn pri" data-act="backup">${ic("down")} Download backup</button></div></div>`;
+  return h;
+}
+// ═════════════ Render ═════════════
+const RENDER = { Home: pageHome, Courses: pageCourses, Tasks: pageTasks, Notes: pageNotes, Planner: pagePlanner, Study: pageStudy, CGPA: pageCgpa, Criteria: pageCriteria, Degree: pageDegree };
+function renderRail() {
+  document.getElementById("nav").innerHTML = PAGES.map(p => `<button class="${p === U.page ? "on" : ""}" data-act="go" data-v="${p}">${ic(PAGE_IC[p])}<span>${p}</span></button>`).join("");
+}
+function render(keepScroll = true) {
+  TODAY = toD(iso(now())); TODAY_S = iso(TODAY);
+  const y = window.scrollY;
+  renderRail();
+  const body = RENDER[U.page]();
+  const head = U.page === "Home" ? "" : `<div class="pg-k">IITM BS · Foundation Term 2</div><h1 class="pg-h">${U.page}</h1>`;
+  document.getElementById("page").innerHTML = (U.page === "Home" ? headsUp() : "") + head + body;
+  if (keepScroll) window.scrollTo(0, y);
+  tickClock();
+}
+function go(p, anchor) {
+  U.page = p; location.hash = p.toLowerCase();
+  render(false); window.scrollTo(0, 0);
+  if (anchor) setTimeout(() => { const el = document.getElementById(anchor); if (el) el.scrollIntoView({ behavior: "smooth" }); }, 30);
+}
+const commit = (msg) => { save(); render(); if (msg) toast(msg); };
+const course = () => currentAll().find(c => c.id === U.crsSel);
+
+// ═════════════ Click actions ═════════════
+const ACT = {
+  go: el => go(el.dataset.v, el.dataset.anchor),
+  pick: el => { U[el.dataset.k] = el.dataset.v; render(); },
+  openCourse: el => { U.crsSel = el.dataset.v; go("Courses"); },
+  hideHint: () => { S.settings.hide_import_hint = true; commit(); },
+  hideRem: () => { sessionStorage.setItem("rem_hidden", "1"); render(); },
+  toggleRail: () => document.body.classList.toggle("rail-off"),
+  startTimer: el => {
+    const kp = el.dataset.kp, c = document.getElementById(kp + "_c").value, p = document.getElementById(kp + "_p").value;
+    const m = document.getElementById(kp + "_m");
+    const n = now();
+    S.study_timer = { course_id: c, start_ts: `${iso(n)}T${pad(n.getHours())}:${pad(n.getMinutes())}:${pad(n.getSeconds())}`, mode: m ? m.value : "pomodoro", target_mins: Number(p) };
+    rang = false; commit();
+  },
+  stopTimer: () => {
+    const tm = S.study_timer, cid = tm.course_id;
+    let sec = Math.max(0, (Date.now() - parseTs(tm.start_ts).getTime()) / 1000);
+    if (tm.mode === "pomodoro") sec = Math.min(sec, tm.target_mins * 60);
+    const day = S.study_log[TODAY_S] || {};
+    day[cid] = r2(Number(day[cid] || 0) + sec / 3600);
+    S.study_log[TODAY_S] = day; S.study_timer = {};
+    commit(`Logged ${Math.round(sec / 60)} min of ${short(cid)}`);
+  },
+  discardTimer: () => { S.study_timer = {}; commit(); },
+  delTask: el => { S.tasks.splice(Number(el.dataset.i), 1); commit(); },
+  clearDone: () => { S.tasks = S.tasks.filter(t => !t.done); commit(); },
+  delLink: el => { (S.my_links[U.notesSel] || []).splice(Number(el.dataset.i), 1); commit(); },
+  delRem: el => { S.reminders.splice(Number(el.dataset.i), 1); commit(); },
+  delTl: el => { S.timeline.splice(Number(el.dataset.i), 1); commit(); },
+  addTl: () => { S.timeline.push({ event: "New date", date: iso(addD(TODAY, 7)), type: "deadline" }); commit(); },
+  ttMonth: el => { const m = U.ttMonth; U.ttMonth = new Date(m.getFullYear(), m.getMonth() + Number(el.dataset.v), 1); U.ttWeek = null; render(); },
+  ttWeek: el => { U.ttWeek = el.dataset.v; render(); },
+  ttTab: el => { U.ttTab = el.dataset.v; render(); },
+  copyPlan: el => {
+    const ws = toD(el.dataset.v);
+    for (let i = 0; i < 7; i++) { const d = addD(ws, i); S.timetable[iso(d)] = suggestedPlan(d); }
+    U.ttTab = "mine"; commit("Suggested plan copied. You can still edit it in My plan.");
+  },
+  saveHours: () => {
+    const d = {};
+    document.querySelectorAll("[data-hours]").forEach(e => { d[e.dataset.hours] = Math.max(0, Math.min(24, Number(e.value) || 0)); });
+    S.study_log[TODAY_S] = d; commit("Hours saved");
+  },
+  delMock: el => { S.mocks.splice(Number(el.dataset.i), 1); commit(); },
+  examMax: el => { const m = Number(el.dataset.v); for (const f of ["q1", "q2", "et"]) S.settings.exam_max[f] = m; commit(); },
+  addCourse: () => { S.courses.push(migrateCourse({ id: "c_" + Date.now(), name: "New course", term: "Term 3", level: "Foundation", credits: 4, status: "Planned", grade: "" })); commit(); },
+  delCourse: el => {
+    const c = S.courses[Number(el.dataset.i)];
+    if (c.term === CURRENT_TERM && c.status !== "Planned") { toast("Current-term courses can't be removed here"); return; }
+    S.courses.splice(Number(el.dataset.i), 1); commit();
+  },
+  backup: () => {
+    const full = {
+      courses: S.courses, reminders: S.reminders, notes: S.notes, study_log: S.study_log, study_timer: S.study_timer, study_plan: S.study_plan,
+      settings: S.settings, term_dates: S.timeline, tasks: S.tasks, my_links: S.my_links, timetable: S.timetable, mock_tests: S.mocks,
+    };
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(full, null, 2)], { type: "application/json" }));
+    a.download = `iitm_backup_${TODAY_S}.json`; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  },
+  pickFolder: () => document.getElementById("pick_dir").click(),
+  pickFiles: () => document.getElementById("pick_files").click(),
+  quickTask: () => openDlg("Add a task", addTaskForm()),
+  quickRem: () => openDlg("Add a reminder", remForm()),
+  closeDlg: () => document.getElementById("dlg").close(),
+};
+
+// ═════════════ Change / input handlers ═════════════
+const CHG = {
+  taskDone: el => { S.tasks[Number(el.dataset.i)].done = el.checked; commit(); },
+  eve: el => { S.study_plan.eve = S.study_plan.eve || {}; const s = S.study_plan.eve[el.dataset.d] = S.study_plan.eve[el.dataset.d] || {}; s[el.dataset.k] = el.checked; save(); },
+  crsElig: el => { const c = course(); c[el.dataset.f] = el.value === "" ? null : el.value === "yes"; commit(); },
+  crsNum: el => {
+    const c = course(), mx = Number(el.dataset.max);
+    let v = el.value === "" ? null : Math.max(0, Math.min(mx, Number(el.value)));
+    if (el.dataset.f === "bonus" && v === null) v = 0;
+    c[el.dataset.f] = v; commit();
+  },
+  crsTarget: el => { course().target = el.value; commit(); },
+  crsFinal: el => { const c = course(); if (el.value) { c.status = "Completed"; c.grade = el.value; } else { c.status = "In Progress"; c.grade = ""; } commit(); },
+  assume: el => { U.assume[U.crsSel] = U.assume[U.crsSel] || {}; U.assume[U.crsSel][el.dataset.f] = Number(el.value); render(); },
+  cgTarget: el => { U.cgTarget = Number(el.value); render(); },
+  sim: el => { U.sim[el.dataset.id] = el.value; render(); },
+  tl: el => {
+    const e = S.timeline[Number(el.dataset.i)];
+    if (el.dataset.f === "date" && !el.value) return;
+    e[el.dataset.f] = el.dataset.f === "event" ? (el.value.trim() || e.event) : el.value; commit();
+  },
+  plan: el => {
+    const d = toD(el.dataset.d), key = el.dataset.d;
+    const p = { ...Object.fromEntries(SLOTS.map(s => [s, ""])), ...planFor(d) };
+    p[el.dataset.s] = el.value; S.timetable[key] = p; save();
+  },
+  goal: el => { const v = Number(el.value); if (v > 0) { S.settings[el.dataset.f] = v; commit(); } },
+  ck: el => { const k = el.dataset.k; S.study_plan.checklists = S.study_plan.checklists || {}; const st = S.study_plan.checklists[k] = S.study_plan.checklists[k] || {}; st[el.dataset.it] = el.checked; commit(); },
+  rev: el => {
+    S.study_plan.progress = S.study_plan.progress || {};
+    const sp = S.study_plan.progress[U.revSel] = S.study_plan.progress[U.revSel] || {};
+    const w = sp[el.dataset.w] = sp[el.dataset.w] || {};
+    const f = el.dataset.f;
+    w[f] = f === "theory" ? el.checked : (f === "pyqs" ? Math.max(0, parseInt(el.value) || 0) : el.value);
+    if (f === "theory") commit(); else save();
+  },
+  name: el => { S.settings.name = el.value.trim(); save(); toast("Saved"); },
+  crow: el => {
+    const c = S.courses[Number(el.dataset.i)], f = el.dataset.f;
+    if (f === "credits") c.credits = Math.max(0, parseInt(el.value) || 0);
+    else if (f === "name") c.name = el.value.trim() || c.name;
+    else c[f] = el.value;
+    if (f === "grade" && el.value && c.status !== "Completed") c.status = "Completed";
+    S.courses[Number(el.dataset.i)] = migrateCourse(c); commit();
+  },
+};
+let noteT;
+const INP = {
+  assumeOut: el => { const o = document.querySelector(`[data-out="as_${el.dataset.f}"]`); if (o) o.textContent = el.value; },
+  cgOut: el => { const o = document.querySelector('[data-out="cg"]'); if (o) o.textContent = Number(el.value).toFixed(2); },
+  note: el => {
+    const sel = U.notesSel;
+    S.notes[sel] = el.value;
+    const n = now();
+    S.notes[sel + "::edited"] = `${fDM(n)}, ${pad(n.getHours())}:${pad(n.getMinutes())}`;
+    const words = el.value.trim() ? el.value.trim().split(/\s+/).length : 0;
+    document.getElementById("note_meta").textContent = `${words} words · last edited ${S.notes[sel + "::edited"]}`;
+    clearTimeout(noteT); noteT = setTimeout(save, 400);
+  },
+};
+const FORMS = {
+  addTask: f => {
+    const d = new FormData(f), title = String(d.get("title")).trim();
+    if (!title) return;
+    S.tasks.push({ title, course: d.get("course") || "", due: d.get("due") || "", done: false });
+    document.getElementById("dlg").close(); commit("Task added");
+  },
+  addRem: f => {
+    const d = new FormData(f), ev = String(d.get("event")).trim();
+    if (!ev || !d.get("date")) return;
+    S.reminders.push({ event: ev, date: d.get("date") });
+    document.getElementById("dlg").close(); commit("Reminder added");
+  },
+  addLink: f => {
+    const d = new FormData(f), t = String(d.get("title")).trim(); let u = String(d.get("url")).trim();
+    if (!t || !u) return;
+    if (!u.includes("://")) u = "https://" + u;
+    (S.my_links[U.notesSel] = S.my_links[U.notesSel] || []).push({ title: t, url: u });
+    commit("Link saved");
+  },
+  addCk: f => {
+    const it = String(new FormData(f).get("item")).trim(), k = f.dataset.k;
+    if (!it) return;
+    S.study_plan.custom_checklists = S.study_plan.custom_checklists || {};
+    (S.study_plan.custom_checklists[k] = S.study_plan.custom_checklists[k] || []).push(it);
+    commit();
+  },
+  addMock: f => {
+    const d = new FormData(f);
+    S.mocks.push({ course: d.get("course"), kind: d.get("kind"), score: Math.max(0, Math.min(100, Number(d.get("score")) || 0)), date: d.get("date") || TODAY_S, note: String(d.get("note") || "").trim() });
+    commit("Score logged");
+  },
+};
+function openDlg(title, html) {
+  const dl = document.getElementById("dlg");
+  dl.innerHTML = `<h3>${title}</h3>${html}<button class="btn w" style="margin-top:8px" data-act="closeDlg" type="button">Cancel</button>`;
+  dl.showModal();
+}
+
+// ═════════════ Import ═════════════
+const FILE_KEYS = {
+  "courses_term2.json": "courses", "reminders.json": "reminders", "notes.json": "notes", "study_log.json": "study_log",
+  "study_timer.json": "study_timer", "study_plan.json": "study_plan", "settings.json": "settings", "term_dates.json": "timeline",
+  "tasks.json": "tasks", "my_links.json": "my_links", "timetable.json": "timetable", "mock_tests.json": "mocks",
+};
+async function importFiles(list) {
+  const files = [...list].filter(f => f.name.toLowerCase().endsWith(".json"));
+  // Only the top-level data folder, never data_backup_* or data_set_aside_* copies inside it.
+  const top = files.filter(f => !f.webkitRelativePath || f.webkitRelativePath.split("/").length <= 2);
+  const data = {}; let n = 0;
+  for (const f of top) {
+    let j; try { j = JSON.parse(await f.text()); } catch (e) { continue; }
+    const key = FILE_KEYS[f.name.toLowerCase()];
+    if (key) { data[key] = j; n++; }
+    else if (j && typeof j === "object" && !Array.isArray(j) && ("courses" in j || "term_dates" in j)) {
+      for (const [k, v] of Object.entries(j)) data[k === "term_dates" ? "timeline" : (k === "mock_tests" ? "mocks" : k)] = v;
+      n++;
+    }
+  }
+  if (!n) { toast("No tracker files found there. Pick the data folder or a backup file."); return; }
+  const hadClear = data.settings && data.settings.cleared_asg_et;
+  S = normalise({ ...data, settings: { ...(data.settings || {}), name: (data.settings || {}).name || S.settings.name } });
+  S.settings.hide_import_hint = true; delete S.settings.fresh;
+  save(); render();
+  toast(`Imported ${n} file${n > 1 ? "s" : ""}${hadClear ? "" : " · weekly assignments and End Term marks cleared"}`);
+}
+
+// ═════════════ Boot ═════════════
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-act]");
+  if (el && ACT[el.dataset.act]) { e.preventDefault(); ACT[el.dataset.act](el, e); }
+});
+document.addEventListener("change", e => { const el = e.target.closest("[data-chg]"); if (el && CHG[el.dataset.chg]) CHG[el.dataset.chg](el, e); });
+document.addEventListener("input", e => { const el = e.target.closest("[data-inp]"); if (el && INP[el.dataset.inp]) INP[el.dataset.inp](el, e); });
+document.addEventListener("submit", e => { const f = e.target.closest("[data-form]"); if (f && FORMS[f.dataset.form]) { e.preventDefault(); FORMS[f.dataset.form](f, e); } });
+window.addEventListener("storage", e => { if (e.key === STORE_KEY) { load(); render(); } });
+window.addEventListener("hashchange", () => { const p = PAGES.find(x => x.toLowerCase() === location.hash.slice(1)); if (p && p !== U.page) { U.page = p; render(false); } });
+
+load();
+document.getElementById("logo").innerHTML = LOGO;
+{ const p = PAGES.find(x => x.toLowerCase() === location.hash.slice(1)); if (p) U.page = p; }
+document.getElementById("pick_dir").addEventListener("change", e => { importFiles(e.target.files); e.target.value = ""; });
+document.getElementById("pick_files").addEventListener("change", e => { importFiles(e.target.files); e.target.value = ""; });
+render(false);
+setInterval(tickClock, 1000);
+// Refresh once a minute so dates, countdowns and the greeting stay current (skip while typing).
+setInterval(() => { const a = document.activeElement; if (!a || !["INPUT", "TEXTAREA", "SELECT"].includes(a.tagName)) render(); }, 60000);
+</script>
+</body>
+</html>
