@@ -5,6 +5,8 @@ const dpPhase = day => iitmDayPlan.find(p => day >= p.from && day <= p.to);
 // Today, or the nearest sprint day when today is outside the sprint.
 const dpToday = () => TODAY < DP_FIRST ? DP_DAYS[0] : (TODAY > DP_LAST ? DP_DAYS[DP_DAYS.length - 1] : TODAY_S);
 
+const dpLinks = keys => (keys || []).map(k => `<a class="dp-link" href="${esc(iitmLinks[k][1])}" target="_blank" rel="noopener">${esc(iitmLinks[k][0])}</a>`).join("");
+
 let dayPlan;
 function setDayPlan(d) {
   const done = d && d.done && typeof d.done === "object" ? d.done : {};
@@ -30,10 +32,20 @@ function dayPlanner() {
     const cls = ["dp-day", exam && "exam", done && "done", k === TODAY_S && "today", k === sel && "on"].filter(Boolean).join(" ");
     return `<button class="${cls}" data-act="dpDay" data-v="${k}" aria-pressed="${k === sel}" aria-label="${fADM(d)}${exam ? ", " + exam : ""}${done ? ", done" : ""}"><small>${WD[wday(d)]}</small><b>${d.getDate()}</b><small>${exam || (done ? "✓" : MON[d.getMonth()])}</small></button>`;
   }).join("");
-  const slots = phase.slots.map(s => `<div class="tile2 sp-block" style="--c:${phase.exam ? "var(--acc)" : sprintCol(s.course)}">
-    <div class="kpi-l">${esc(s.label)}</div><div class="sp-course">${esc(s.course)}</div><div class="dp-topic">${esc(s.topic)}</div>${s.how ? `<div class="muted">${esc(s.how)}</div>` : ""}</div>`).join("");
+  const slots = phase.slots.map(s => `<div class="tile2 sp-block dp-slot" style="--c:${phase.exam ? "var(--acc)" : sprintCol(s.course)}">
+    <div class="kpi-l">${esc(s.label)}</div><div class="sp-course">${esc(s.course)}</div><div class="dp-topic">${esc(s.topic)}</div>
+    ${s.also ? `<div class="muted">Also: ${esc(s.also)}</div>` : ""}${s.steps ? `<ul class="dp-steps">${s.steps.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+    ${s.links ? `<div class="dp-links">${dpLinks(s.links)}</div>` : ""}</div>`).join("");
+  const notes = (phase.notes || []).filter(n => !n.from || (sel >= n.from && sel <= n.to)).map(n => `<div class="muted dp-note">${esc(n.text)}</div>`).join("");
   return h + `<div class="dp-days">${days}</div>
     <div class="sp-head dp-sel"><div><b>${fADM(toD(sel))}</b> <span class="muted">· ${esc(phase.title)}</span></div>
       <label class="dp-done"><input type="checkbox" data-chg="dpDone" data-d="${sel}"${dayPlan.done[sel] ? " checked" : ""}>Day done</label></div>
-    <div class="grid g3">${slots}</div>`;
+    <div class="grid ${phase.exam ? "g3" : "g4"}">${slots}</div>${notes}${dpSources()}`;
+}
+function dpSources() {
+  const head = `<button class="dp-toggle dp-src-t" data-act="dpSources" aria-expanded="${!!U.dpSrc}">${ic(U.dpSrc ? "chevDown" : "right")}<b>Study rules and video links by topic</b></button>`;
+  if (!U.dpSrc) return head;
+  const groups = iitmSources.map(g => `<div><h4>${esc(g.course)}</h4>${g.rows.map(([wk, topic, keys]) =>
+    `<div class="dp-row"><b>${esc(wk)}</b><div>${esc(topic)}<div class="dp-links">${dpLinks(keys)}</div></div></div>`).join("")}</div>`).join("");
+  return head + `<div class="card"><ul class="dp-steps dp-rules">${iitmStudyRules.map(r => `<li>${esc(r)}</li>`).join("")}</ul><div class="grid g2">${groups}</div></div>`;
 }

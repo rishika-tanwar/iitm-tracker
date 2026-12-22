@@ -1,5 +1,5 @@
 // ── UI state (not saved) ──
-const U = { page: "Home", crsSel: null, notesSel: null, revSel: null, dpSel: null, ttMonth: null, ttWeek: null, ttTab: "mine", assume: {}, cgTarget: null, sim: {} };
+const U = { page: "Home", crsSel: null, notesSel: null, revSel: null, dpSel: null, dpSrc: false, ttMonth: null, ttWeek: null, ttTab: "mine", assume: {}, cgTarget: null, sim: {} };
 const PAGES = ["Home", "Courses", "Tasks", "Notes", "Planner", "Timelines", "Study", "CGPA", "Criteria", "Degree"];
 const PAGE_IC = { Home: "home", Courses: "book", Tasks: "task", Notes: "note", Planner: "cal", Timelines: "flag", Study: "timer", CGPA: "calc", Criteria: "rules", Degree: "cap" };
 

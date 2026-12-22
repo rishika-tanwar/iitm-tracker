@@ -8,9 +8,10 @@ export const iitmSprintSeed = {
     endTermDate: "2027-01-10",
   },
   dailyBlocks: [
-    { id: "morning", label: "Morning (08:30–12:30)", course: "Maths 2", focus: "Khan/3B1B concept clip + GA/PYQ + error log" },
-    { id: "afternoon", label: "Afternoon (14:00–18:00)", course: "Stats 2", focus: "Khan/StatQuest clarity + inference/tests + formula card" },
-    { id: "evening", label: "Evening (19:30–22:30)", course: "Python OPPE 2 → End Term", focus: "No-autocomplete drills pre-Jan 3; I/O, Pandas & English 2 post-Jan 3" },
+    { id: "morning", label: "Morning (08:30–11:30)", course: "Maths 2", focus: "Khan/3B1B concept clip + GA/PYQ + error log" },
+    { id: "afternoon", label: "Afternoon (13:30–16:30)", course: "Stats 2", focus: "Khan/StatQuest clarity + inference/tests + formula card" },
+    { id: "evening", label: "Evening (17:30–20:00)", course: "Python OPPE 2 → End Term", focus: "No-autocomplete drills pre-Jan 3; file I/O & Pandas post-Jan 3" },
+    { id: "night", label: "Night (21:30–23:15)", course: "Error log + English 2", focus: "Redo only today's wrong questions + 30 min English 2" },
   ],
   timelines: [
     { id: "m1", range: "2026-12-23..2026-12-25", title: "W1–W4 Foundations + OPPE Drills", done: false },
