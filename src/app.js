@@ -87,6 +87,7 @@ const ACT = {
   pickFiles: () => document.getElementById("pick_files").click(),
   dpDay: el => { U.dpSel = el.dataset.v; render(); },
   dpToggle: () => { dayPlan.open = !dayPlan.open; saveDayPlan(); render(); },
+  dpSources: () => { U.dpSrc = !U.dpSrc; render(); },
   dpToday: () => {
     U.dpSel = dpToday(); render();
     if (U.dpSel !== TODAY_S) toast(TODAY < DP_FIRST ? `The sprint starts on ${fDM(DP_FIRST)}` : `The sprint ended on ${fDM(DP_LAST)}`);

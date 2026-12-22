@@ -6,10 +6,11 @@ const sprintCol = name => col(Object.keys(SHORT).find(id => name.includes(SHORT[
 const progressBar = (label, p) => `<div class="bar" role="progressbar" aria-label="${esc(label)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p}"><span style="width:${p}%"></span></div>`;
 
 function sprintBlocks() {
-  const blocks = sprint.state.dailyBlocks.map(b => `<div class="tile2 sp-block" style="--c:${sprintCol(b.course)}">
+  // Read from the seed, not the saved copy, so timetable changes reach people who already have progress saved.
+  const blocks = iitmSprintSeed.dailyBlocks.map(b => `<div class="tile2 sp-block" style="--c:${sprintCol(b.course)}">
     <div class="kpi-l">${esc(b.label)}</div><div class="sp-course">${esc(b.course)}</div><div class="muted">${esc(b.focus)}</div></div>`).join("");
   return `<div class="sp-head"><div class="sec2">Daily sprint blocks</div><button class="btn sm" data-act="go" data-v="Timelines">See timelines ${ic("right")}</button></div>
-    <div class="grid g3">${blocks}</div>`;
+    <div class="grid g4">${blocks}</div>`;
 }
 function milestoneRow(m) {
   const [from, to = from] = m.range.split("..").map(toD);
