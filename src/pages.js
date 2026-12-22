@@ -1,7 +1,7 @@
 // ── UI state (not saved) ──
 const U = { page: "Home", crsSel: null, notesSel: null, revSel: null, ttMonth: null, ttWeek: null, ttTab: "mine", assume: {}, cgTarget: null, sim: {} };
-const PAGES = ["Home", "Courses", "Tasks", "Notes", "Planner", "Study", "CGPA", "Criteria", "Degree"];
-const PAGE_IC = { Home: "home", Courses: "book", Tasks: "task", Notes: "note", Planner: "cal", Study: "timer", CGPA: "calc", Criteria: "rules", Degree: "cap" };
+const PAGES = ["Home", "Courses", "Tasks", "Notes", "Planner", "Timelines", "Study", "CGPA", "Criteria", "Degree"];
+const PAGE_IC = { Home: "home", Courses: "book", Tasks: "task", Notes: "note", Planner: "cal", Timelines: "flag", Study: "timer", CGPA: "calc", Criteria: "rules", Degree: "cap" };
 
 const pills = (kind, sel) => `<div class="pills">${currentAll().map(c =>
   `<button class="pill-b${c.id === sel ? " on" : ""}" style="--cc:${col(c.id)}" data-act="pick" data-k="${kind}" data-v="${c.id}">${subjIc(c.id)}${esc(short(c.id))}</button>`).join("")}</div>`;
@@ -89,6 +89,7 @@ function pageHome() {
     <div class="tile2"><div class="kpi-l">CGPA</div><div class="big2">${cg ? cg.toFixed(2) : "—"}</div><div class="muted">${cg ? "Term 1 locked in" : "Add Term 1 grades on Degree"}</div></div>
     <div class="tile2"><div class="kpi-l">Credits · ${cr} of 142</div><div class="segs">${segs}</div><div class="muted">Each block is one 4-credit course</div></div>
     <div class="tile2"><div class="kpi-l">Today · ${r2(hToday).toFixed(1)} / ${dgoal} h goal</div><div class="heatrow">${dots}</div><div class="muted">Goal met ${met}/7 days · ${wk.toFixed(1)} h this week · ${streak}-day streak</div></div></div>`;
+  h += sprintBlocks();
   // subjects
   const cur = current();
   h += `<div class="sec2">Subjects</div><div class="grid g4">`;
