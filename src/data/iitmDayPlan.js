@@ -8,9 +8,9 @@ const PYTHON_HOW = "No-autocomplete drills";
 const END_TERM_HOW = "File I/O, Pandas basics & English 2 PYQs";
 
 const studyDay = (maths, stats, evening, eveningCourse, eveningHow) => [
-  { label: MORNING, course: "Maths 2", topic: maths, how: MATHS_HOW },
-  { label: AFTERNOON, course: "Stats 2", topic: stats, how: STATS_HOW },
-  { label: EVENING, course: eveningCourse, topic: evening, how: eveningHow },
+  { label: MORNING, course: "Maths 2", topic: maths, how: MATHS_HOW, resource: "maths2" },
+  { label: AFTERNOON, course: "Stats 2", topic: stats, how: STATS_HOW, resource: "stats2" },
+  { label: EVENING, course: eveningCourse, topic: evening, how: eveningHow, resource: "python" },
 ];
 // Exam timings come from the hall ticket, so exam days have no clock times.
 const examDay = (course, exam, before) => [

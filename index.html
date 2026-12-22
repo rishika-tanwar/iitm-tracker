@@ -198,6 +198,7 @@ details.exp summary { cursor: pointer; font-weight: 700; }
 .dp-day.exam.on { border-color: var(--acc); box-shadow: inset 0 0 0 2px var(--acc); }
 .dp-sel { margin: 16px 0 12px; }
 .dp-done { display: flex; align-items: center; gap: 8px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.dp-link { display: inline-block; margin-top: 8px; font-size: 0.86rem; font-weight: 600; }
 .dp-topic { font-weight: 600; margin-bottom: 4px; }
 
 /* heads up */
@@ -834,9 +835,9 @@ const PYTHON_HOW = "No-autocomplete drills";
 const END_TERM_HOW = "File I/O, Pandas basics & English 2 PYQs";
 
 const studyDay = (maths, stats, evening, eveningCourse, eveningHow) => [
-  { label: MORNING, course: "Maths 2", topic: maths, how: MATHS_HOW },
-  { label: AFTERNOON, course: "Stats 2", topic: stats, how: STATS_HOW },
-  { label: EVENING, course: eveningCourse, topic: evening, how: eveningHow },
+  { label: MORNING, course: "Maths 2", topic: maths, how: MATHS_HOW, resource: "maths2" },
+  { label: AFTERNOON, course: "Stats 2", topic: stats, how: STATS_HOW, resource: "stats2" },
+  { label: EVENING, course: eveningCourse, topic: evening, how: eveningHow, resource: "python" },
 ];
 // Exam timings come from the hall ticket, so exam days have no clock times.
 const examDay = (course, exam, before) => [
@@ -1435,6 +1436,9 @@ const dpPhase = day => iitmDayPlan.find(p => day >= p.from && day <= p.to);
 // Today, or the nearest sprint day when today is outside the sprint.
 const dpToday = () => TODAY < DP_FIRST ? DP_DAYS[0] : (TODAY > DP_LAST ? DP_DAYS[DP_DAYS.length - 1] : TODAY_S);
 
+const DP_LINK_NAME = { maths2: "Khan Academy: linear algebra", stats2: "Khan Academy: statistics", python: "Python video playlist" };
+const dpLink = key => key ? `<a class="dp-link" href="${esc(iitmSprintSeed.resources[key])}" target="_blank" rel="noopener">${ic("link")} ${DP_LINK_NAME[key]}</a>` : "";
+
 let dayPlan;
 function setDayPlan(d) {
   const done = d && d.done && typeof d.done === "object" ? d.done : {};
@@ -1461,7 +1465,7 @@ function dayPlanner() {
     return `<button class="${cls}" data-act="dpDay" data-v="${k}" aria-pressed="${k === sel}" aria-label="${fADM(d)}${exam ? ", " + exam : ""}${done ? ", done" : ""}"><small>${WD[wday(d)]}</small><b>${d.getDate()}</b><small>${exam || (done ? "✓" : MON[d.getMonth()])}</small></button>`;
   }).join("");
   const slots = phase.slots.map(s => `<div class="tile2 sp-block" style="--c:${phase.exam ? "var(--acc)" : sprintCol(s.course)}">
-    <div class="kpi-l">${esc(s.label)}</div><div class="sp-course">${esc(s.course)}</div><div class="dp-topic">${esc(s.topic)}</div>${s.how ? `<div class="muted">${esc(s.how)}</div>` : ""}</div>`).join("");
+    <div class="kpi-l">${esc(s.label)}</div><div class="sp-course">${esc(s.course)}</div><div class="dp-topic">${esc(s.topic)}</div>${s.how ? `<div class="muted">${esc(s.how)}</div>` : ""}${dpLink(s.resource)}</div>`).join("");
   return h + `<div class="dp-days">${days}</div>
     <div class="sp-head dp-sel"><div><b>${fADM(toD(sel))}</b> <span class="muted">· ${esc(phase.title)}</span></div>
       <label class="dp-done"><input type="checkbox" data-chg="dpDone" data-d="${sel}"${dayPlan.done[sel] ? " checked" : ""}>Day done</label></div>
