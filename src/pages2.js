@@ -18,7 +18,7 @@ function monthCal(y, m) {
 function pagePlanner() {
   const m1 = new Date(TODAY.getFullYear(), TODAY.getMonth(), 1), m2 = new Date(TODAY.getFullYear(), TODAY.getMonth() + 1, 1);
   const up = upcoming(8).map(([e, d]) => `<div class="row"><div><b>${esc(e.event)}</b><div class="muted">${fADM(toD(e.date))} ${toD(e.date).getFullYear()}</div></div>${chip(daysTxt(d), d <= 3 ? "bad" : (d <= 10 ? "warn" : "muted"))}</div>`).join("") || `<div class="muted">Nothing upcoming.</div>`;
-  let h = `<div class="grid g-211">${monthCal(m1.getFullYear(), m1.getMonth())}${monthCal(m2.getFullYear(), m2.getMonth())}<div class="card"><h4>Upcoming</h4>${up}</div></div>`;
+  let h = dayPlanner() + `<div class="grid g-211" style="margin-top:28px">${monthCal(m1.getFullYear(), m1.getMonth())}${monthCal(m2.getFullYear(), m2.getMonth())}<div class="card"><h4>Upcoming</h4>${up}</div></div>`;
   // reminders + term dates
   const mine = S.reminders.map((r, i) => [i, r]).filter(p => toD(p[1].date) >= addD(TODAY, -7)).sort((a, b) => a[1].date < b[1].date ? -1 : 1);
   const remList = mine.map(([i, r]) => `<div class="row"><div>${ic("bell")} <b>${esc(r.event)}</b> <span class="muted">· ${fDM(toD(r.date))}</span></div><button class="x" data-act="delRem" data-i="${i}">✕</button></div>`).join("");

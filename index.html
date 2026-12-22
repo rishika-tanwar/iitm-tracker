@@ -183,6 +183,23 @@ details.exp summary { cursor: pointer; font-weight: 700; }
 .sp-gh { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
 .sp-group { margin-top: 18px; }
 
+/* day-by-day sprint */
+.dp-top { margin-bottom: 12px; }
+.dp-toggle { background: none; border: none; padding: 0; cursor: pointer; display: flex; align-items: center; gap: 10px; text-align: left; }
+.dp-toggle .sec2 { margin: 0; }
+.dp-days { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 6px; }
+.dp-day { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 7px 2px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.dp-day small { font-size: 0.66rem; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.dp-day:hover { border-color: var(--p2); }
+.dp-day.done { background: var(--ok-bg); } .dp-day.done small { color: var(--ok); }
+.dp-day.exam { background: var(--acc); border-color: var(--acc); } .dp-day.exam small { color: var(--ink); }
+.dp-day.today { box-shadow: 0 0 0 2px var(--p2); }
+.dp-day.on { background: var(--p); border-color: var(--p); color: #fff; } .dp-day.on small { color: #fff; }
+.dp-day.exam.on { border-color: var(--acc); box-shadow: inset 0 0 0 2px var(--acc); }
+.dp-sel { margin: 16px 0 12px; }
+.dp-done { display: flex; align-items: center; gap: 8px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.dp-topic { font-weight: 600; margin-bottom: 4px; }
+
 /* heads up */
 .rem-row { display: flex; justify-content: flex-end; margin: -8px 0 14px; }
 .remtab { position: relative; width: 320px; z-index: 5; background: var(--card); border: 1px solid var(--line);
@@ -655,6 +672,7 @@ const IP = {
   cap: '<path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/><path d="M22 10v6"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   bell: '<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
+  chevDown: '<path d="M6 9l6 6 6-6"/>',
   left: '<path d="M15 18l-6-6 6-6"/>', right: '<path d="M9 18l6-6-6-6"/>',
   copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
   down: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/>',
@@ -806,6 +824,43 @@ function hydrateTrackerState() {
   } catch (e) { /* unreadable data or blocked storage: start from the seed */ }
   return iitmSprintSeed;
 }
+// Day-by-day sprint shown on the Planner page, 23 Dec 2026 to 10 Jan 2027.
+const IITM_PLANNER_STORAGE_KEY = "iitm_tracker_planner_v1";
+
+const MORNING = "Morning (08:30–12:30)", AFTERNOON = "Afternoon (14:00–18:00)", EVENING = "Evening (19:30–22:30)";
+const MATHS_HOW = "Khan/3B1B clip + GA/PYQ + error log";
+const STATS_HOW = "Khan/StatQuest clarity + inference/tests + formula card";
+const PYTHON_HOW = "No-autocomplete drills";
+const END_TERM_HOW = "File I/O, Pandas basics & English 2 PYQs";
+
+const studyDay = (maths, stats, evening, eveningCourse, eveningHow) => [
+  { label: MORNING, course: "Maths 2", topic: maths, how: MATHS_HOW },
+  { label: AFTERNOON, course: "Stats 2", topic: stats, how: STATS_HOW },
+  { label: EVENING, course: eveningCourse, topic: evening, how: eveningHow },
+];
+// Exam timings come from the hall ticket, so exam days have no clock times.
+const examDay = (course, exam, before) => [
+  { label: "Before the exam", course, topic: before, how: "Nothing new today" },
+  { label: "Exam", course, topic: exam, how: "Check your hall ticket for the time and centre" },
+  { label: "After the exam", course: "Rest", topic: "Nothing planned", how: "" },
+];
+
+const iitmDayPlan = [
+  { from: "2026-12-23", to: "2026-12-25", title: "W1–W4",
+    slots: studyDay("Matrices & Gaussian elimination", "Joint RVs & expectation", "Strings, lists & dicts", "Python", PYTHON_HOW) },
+  { from: "2026-12-26", to: "2026-12-28", title: "W5–W8",
+    slots: studyDay("Vector spaces, rank-nullity & Gram-Schmidt", "Sampling & CIs", "Nested structures & bug fixes", "Python", PYTHON_HOW) },
+  { from: "2026-12-29", to: "2027-01-02", title: "W9–W10 + 2x/day OPPE 2 mocks",
+    slots: studyDay("Gradients & Hessian", "Bayesian & hypothesis tests", "2 OPPE 2 mocks today", "Python", PYTHON_HOW) },
+  { from: "2027-01-03", to: "2027-01-03", title: "Python OPPE 2", exam: "OPPE 2",
+    slots: examDay("Python", "Python OPPE 2", "Light 30-min edge-case review only") },
+  { from: "2027-01-04", to: "2027-01-06", title: "W11–W12 + weak-week patch",
+    slots: studyDay("Extrema + weak-week patch", "Testing II + weak-week patch", "Python file I/O & Pandas, English 2", "Python / End Term", END_TERM_HOW) },
+  { from: "2027-01-07", to: "2027-01-09", title: "Full timed PYQs + 2-page formula sheet",
+    slots: studyDay("Full timed PYQ + rewrite formula sheet", "Full timed PYQ + rewrite formula sheet", "Full timed PYQs", "Python / End Term", END_TERM_HOW) },
+  { from: "2027-01-10", to: "2027-01-10", title: "End Term", exam: "End Term",
+    slots: examDay("End Term", "End Term exams", "30-min scan only") },
+];
 // Same job as a React useSprintTracker hook, in plain JS because this app doesn't use React.
 // The caller re-renders after a change.
 
@@ -843,7 +898,7 @@ function useSprintTracker({ onSaveError = () => {} } = {}) {
   return { get state() { return state; }, toggleChecklistItem, toggleMilestone, resetToSeed, replaceState, reload };
 }
 // ── UI state (not saved) ──
-const U = { page: "Home", crsSel: null, notesSel: null, revSel: null, ttMonth: null, ttWeek: null, ttTab: "mine", assume: {}, cgTarget: null, sim: {} };
+const U = { page: "Home", crsSel: null, notesSel: null, revSel: null, dpSel: null, ttMonth: null, ttWeek: null, ttTab: "mine", assume: {}, cgTarget: null, sim: {} };
 const PAGES = ["Home", "Courses", "Tasks", "Notes", "Planner", "Timelines", "Study", "CGPA", "Criteria", "Degree"];
 const PAGE_IC = { Home: "home", Courses: "book", Tasks: "task", Notes: "note", Planner: "cal", Timelines: "flag", Study: "timer", CGPA: "calc", Criteria: "rules", Degree: "cap" };
 
@@ -1107,7 +1162,7 @@ function monthCal(y, m) {
 function pagePlanner() {
   const m1 = new Date(TODAY.getFullYear(), TODAY.getMonth(), 1), m2 = new Date(TODAY.getFullYear(), TODAY.getMonth() + 1, 1);
   const up = upcoming(8).map(([e, d]) => `<div class="row"><div><b>${esc(e.event)}</b><div class="muted">${fADM(toD(e.date))} ${toD(e.date).getFullYear()}</div></div>${chip(daysTxt(d), d <= 3 ? "bad" : (d <= 10 ? "warn" : "muted"))}</div>`).join("") || `<div class="muted">Nothing upcoming.</div>`;
-  let h = `<div class="grid g-211">${monthCal(m1.getFullYear(), m1.getMonth())}${monthCal(m2.getFullYear(), m2.getMonth())}<div class="card"><h4>Upcoming</h4>${up}</div></div>`;
+  let h = dayPlanner() + `<div class="grid g-211" style="margin-top:28px">${monthCal(m1.getFullYear(), m1.getMonth())}${monthCal(m2.getFullYear(), m2.getMonth())}<div class="card"><h4>Upcoming</h4>${up}</div></div>`;
   // reminders + term dates
   const mine = S.reminders.map((r, i) => [i, r]).filter(p => toD(p[1].date) >= addD(TODAY, -7)).sort((a, b) => a[1].date < b[1].date ? -1 : 1);
   const remList = mine.map(([i, r]) => `<div class="row"><div>${ic("bell")} <b>${esc(r.event)}</b> <span class="muted">· ${fDM(toD(r.date))}</span></div><button class="x" data-act="delRem" data-i="${i}">✕</button></div>`).join("");
@@ -1373,6 +1428,45 @@ function pageTimelines() {
     <div class="grid g2"><div class="card">${summary("Timelines", timelines, "done", mp)}<div style="margin-top:10px">${timelines.map(milestoneRow).join("")}</div></div>
     <div class="card">${summary("Sprint checklist", checklist, "checked", cp)}${groups}</div></div>`;
 }
+// ═════════════ Day-by-day sprint (top of Planner) ═════════════
+const DP_FIRST = toD(iitmDayPlan[0].from), DP_LAST = toD(iitmDayPlan[iitmDayPlan.length - 1].to);
+const DP_DAYS = Array.from({ length: diffD(DP_LAST, DP_FIRST) + 1 }, (_, i) => iso(addD(DP_FIRST, i)));
+const dpPhase = day => iitmDayPlan.find(p => day >= p.from && day <= p.to);
+// Today, or the nearest sprint day when today is outside the sprint.
+const dpToday = () => TODAY < DP_FIRST ? DP_DAYS[0] : (TODAY > DP_LAST ? DP_DAYS[DP_DAYS.length - 1] : TODAY_S);
+
+let dayPlan;
+function setDayPlan(d) {
+  const done = d && d.done && typeof d.done === "object" ? d.done : {};
+  dayPlan = { done: Object.fromEntries(DP_DAYS.filter(k => done[k] === true).map(k => [k, true])), open: !d || d.open !== false };
+}
+function loadDayPlan() {
+  try { setDayPlan(JSON.parse(localStorage.getItem(IITM_PLANNER_STORAGE_KEY))); } catch (e) { setDayPlan(null); }
+}
+function saveDayPlan() {
+  try { localStorage.setItem(IITM_PLANNER_STORAGE_KEY, JSON.stringify(dayPlan)); }
+  catch (e) { toast("Couldn't save: browser storage is full or blocked"); }
+}
+loadDayPlan();
+
+function dayPlanner() {
+  if (!U.dpSel) U.dpSel = dpToday();
+  const sel = U.dpSel, phase = dpPhase(sel), nDone = Object.keys(dayPlan.done).length;
+  let h = `<div class="sp-head dp-top"><button class="dp-toggle" data-act="dpToggle" aria-expanded="${dayPlan.open}">${ic(dayPlan.open ? "chevDown" : "right")}<span class="sec2">Day-by-day sprint</span><span class="muted">${nDone} of ${DP_DAYS.length} days done</span></button>
+    ${dayPlan.open ? `<button class="btn sm" data-act="dpToday">Jump to today</button>` : ""}</div>`;
+  if (!dayPlan.open) return h;
+  const days = DP_DAYS.map(k => {
+    const d = toD(k), { exam } = dpPhase(k), done = dayPlan.done[k];
+    const cls = ["dp-day", exam && "exam", done && "done", k === TODAY_S && "today", k === sel && "on"].filter(Boolean).join(" ");
+    return `<button class="${cls}" data-act="dpDay" data-v="${k}" aria-pressed="${k === sel}" aria-label="${fADM(d)}${exam ? ", " + exam : ""}${done ? ", done" : ""}"><small>${WD[wday(d)]}</small><b>${d.getDate()}</b><small>${exam || (done ? "✓" : MON[d.getMonth()])}</small></button>`;
+  }).join("");
+  const slots = phase.slots.map(s => `<div class="tile2 sp-block" style="--c:${phase.exam ? "var(--acc)" : sprintCol(s.course)}">
+    <div class="kpi-l">${esc(s.label)}</div><div class="sp-course">${esc(s.course)}</div><div class="dp-topic">${esc(s.topic)}</div>${s.how ? `<div class="muted">${esc(s.how)}</div>` : ""}</div>`).join("");
+  return h + `<div class="dp-days">${days}</div>
+    <div class="sp-head dp-sel"><div><b>${fADM(toD(sel))}</b> <span class="muted">· ${esc(phase.title)}</span></div>
+      <label class="dp-done"><input type="checkbox" data-chg="dpDone" data-d="${sel}"${dayPlan.done[sel] ? " checked" : ""}>Day done</label></div>
+    <div class="grid g3">${slots}</div>`;
+}
 // ═════════════ Render ═════════════
 const RENDER = { Home: pageHome, Courses: pageCourses, Tasks: pageTasks, Notes: pageNotes, Planner: pagePlanner, Timelines: pageTimelines, Study: pageStudy, CGPA: pageCgpa, Criteria: pageCriteria, Degree: pageDegree };
 function renderRail() {
@@ -1451,7 +1545,7 @@ const ACT = {
   backup: () => {
     const full = {
       courses: S.courses, reminders: S.reminders, notes: S.notes, study_log: S.study_log, study_timer: S.study_timer, study_plan: S.study_plan,
-      settings: S.settings, term_dates: S.timeline, tasks: S.tasks, my_links: S.my_links, timetable: S.timetable, mock_tests: S.mocks, sprint: sprint.state,
+      settings: S.settings, term_dates: S.timeline, tasks: S.tasks, my_links: S.my_links, timetable: S.timetable, mock_tests: S.mocks, sprint: sprint.state, day_plan: dayPlan,
     };
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([JSON.stringify(full, null, 2)], { type: "application/json" }));
@@ -1460,6 +1554,12 @@ const ACT = {
   },
   pickFolder: () => document.getElementById("pick_dir").click(),
   pickFiles: () => document.getElementById("pick_files").click(),
+  dpDay: el => { U.dpSel = el.dataset.v; render(); },
+  dpToggle: () => { dayPlan.open = !dayPlan.open; saveDayPlan(); render(); },
+  dpToday: () => {
+    U.dpSel = dpToday(); render();
+    if (U.dpSel !== TODAY_S) toast(TODAY < DP_FIRST ? `The sprint starts on ${fDM(DP_FIRST)}` : `The sprint ended on ${fDM(DP_LAST)}`);
+  },
   askResetSprint: () => openDlg("Reset the sprint plan?", `<p class="muted">This unticks every timeline and checklist item and puts the original plan back. Your marks, notes and everything else stay as they are.</p>
     <button class="btn pri w" data-act="resetSprint" type="button">Reset to seed</button>`),
   resetSprint: () => { sprint.resetToSeed(); document.getElementById("dlg").close(); render(); toast("Sprint plan reset"); },
@@ -1471,6 +1571,7 @@ const ACT = {
 // ═════════════ Change / input handlers ═════════════
 const CHG = {
   taskDone: el => { S.tasks[Number(el.dataset.i)].done = el.checked; commit(); },
+  dpDone: el => { if (el.checked) dayPlan.done[el.dataset.d] = true; else delete dayPlan.done[el.dataset.d]; saveDayPlan(); render(); },
   sprintMilestone: el => { sprint.toggleMilestone(el.dataset.id); render(); },
   sprintItem: el => { sprint.toggleChecklistItem(el.dataset.id); render(); },
   eve: el => { S.study_plan.eve = S.study_plan.eve || {}; const s = S.study_plan.eve[el.dataset.d] = S.study_plan.eve[el.dataset.d] || {}; s[el.dataset.k] = el.checked; save(); },
@@ -1591,6 +1692,7 @@ async function importFiles(list) {
   }
   if (!n) { toast("No tracker files found there. Pick the data folder or a backup file."); return; }
   if (data.sprint) { sprint.replaceState(data.sprint); delete data.sprint; }
+  if (data.day_plan) { setDayPlan(data.day_plan); saveDayPlan(); delete data.day_plan; }
   const hadClear = data.settings && data.settings.cleared_asg_et;
   S = normalise({ ...data, settings: { ...(data.settings || {}), name: (data.settings || {}).name || S.settings.name } });
   S.settings.hide_import_hint = true; delete S.settings.fresh;
@@ -1606,7 +1708,7 @@ document.addEventListener("click", e => {
 document.addEventListener("change", e => { const el = e.target.closest("[data-chg]"); if (el && CHG[el.dataset.chg]) CHG[el.dataset.chg](el, e); });
 document.addEventListener("input", e => { const el = e.target.closest("[data-inp]"); if (el && INP[el.dataset.inp]) INP[el.dataset.inp](el, e); });
 document.addEventListener("submit", e => { const f = e.target.closest("[data-form]"); if (f && FORMS[f.dataset.form]) { e.preventDefault(); FORMS[f.dataset.form](f, e); } });
-window.addEventListener("storage", e => { if (e.key === STORE_KEY) { load(); render(); } else if (e.key === IITM_SPRINT_STORAGE_KEY) { sprint.reload(); render(); } });
+window.addEventListener("storage", e => { if (e.key === STORE_KEY) { load(); render(); } else if (e.key === IITM_SPRINT_STORAGE_KEY) { sprint.reload(); render(); } else if (e.key === IITM_PLANNER_STORAGE_KEY) { loadDayPlan(); render(); } });
 window.addEventListener("hashchange", () => { const p = PAGES.find(x => x.toLowerCase() === location.hash.slice(1)); if (p && p !== U.page) { U.page = p; render(false); } });
 
 load();

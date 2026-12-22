@@ -183,6 +183,23 @@ details.exp summary { cursor: pointer; font-weight: 700; }
 .sp-gh { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
 .sp-group { margin-top: 18px; }
 
+/* day-by-day sprint */
+.dp-top { margin-bottom: 12px; }
+.dp-toggle { background: none; border: none; padding: 0; cursor: pointer; display: flex; align-items: center; gap: 10px; text-align: left; }
+.dp-toggle .sec2 { margin: 0; }
+.dp-days { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 6px; }
+.dp-day { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 7px 2px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.dp-day small { font-size: 0.66rem; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.dp-day:hover { border-color: var(--p2); }
+.dp-day.done { background: var(--ok-bg); } .dp-day.done small { color: var(--ok); }
+.dp-day.exam { background: var(--acc); border-color: var(--acc); } .dp-day.exam small { color: var(--ink); }
+.dp-day.today { box-shadow: 0 0 0 2px var(--p2); }
+.dp-day.on { background: var(--p); border-color: var(--p); color: #fff; } .dp-day.on small { color: #fff; }
+.dp-day.exam.on { border-color: var(--acc); box-shadow: inset 0 0 0 2px var(--acc); }
+.dp-sel { margin: 16px 0 12px; }
+.dp-done { display: flex; align-items: center; gap: 8px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.dp-topic { font-weight: 600; margin-bottom: 4px; }
+
 /* heads up */
 .rem-row { display: flex; justify-content: flex-end; margin: -8px 0 14px; }
 .remtab { position: relative; width: 320px; z-index: 5; background: var(--card); border: 1px solid var(--line);
