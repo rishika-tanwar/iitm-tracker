@@ -2,7 +2,7 @@
 
 A study tracker for the IIT Madras BS in Data Science & Applications (Foundation level). It's a single HTML file with nothing to install.
 
-Pages: Home, Courses, Tasks, Notes, Planner, Study, CGPA, Criteria and Degree. Grading and End Term eligibility follow IITM's Jan 2026 grading document.
+Pages: Home, Courses, Tasks, Notes, Planner, Timelines, Study, CGPA, Criteria and Degree. Grading and End Term eligibility follow IITM's Jan 2026 grading document.
 
 ## How to open it
 
@@ -25,3 +25,5 @@ Or click the green **Code** button, choose **Download ZIP**, unzip it and double
 ## Editing the code
 
 The app is built from the parts in `src/`. After editing them, run `sh src/build.sh` to rebuild `index.html`.
+
+The exam sprint plan starts from `src/data/iitmSprintSeed.js`. If you change it, press **Reset to seed** on the Timelines page to load the new version; this clears your ticks.

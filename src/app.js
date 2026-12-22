@@ -1,5 +1,5 @@
 // ═════════════ Render ═════════════
-const RENDER = { Home: pageHome, Courses: pageCourses, Tasks: pageTasks, Notes: pageNotes, Planner: pagePlanner, Study: pageStudy, CGPA: pageCgpa, Criteria: pageCriteria, Degree: pageDegree };
+const RENDER = { Home: pageHome, Courses: pageCourses, Tasks: pageTasks, Notes: pageNotes, Planner: pagePlanner, Timelines: pageTimelines, Study: pageStudy, CGPA: pageCgpa, Criteria: pageCriteria, Degree: pageDegree };
 function renderRail() {
   document.getElementById("nav").innerHTML = PAGES.map(p => `<button class="${p === U.page ? "on" : ""}" data-act="go" data-v="${p}">${ic(PAGE_IC[p])}<span>${p}</span></button>`).join("");
 }
@@ -76,7 +76,7 @@ const ACT = {
   backup: () => {
     const full = {
       courses: S.courses, reminders: S.reminders, notes: S.notes, study_log: S.study_log, study_timer: S.study_timer, study_plan: S.study_plan,
-      settings: S.settings, term_dates: S.timeline, tasks: S.tasks, my_links: S.my_links, timetable: S.timetable, mock_tests: S.mocks,
+      settings: S.settings, term_dates: S.timeline, tasks: S.tasks, my_links: S.my_links, timetable: S.timetable, mock_tests: S.mocks, sprint: sprint.state,
     };
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([JSON.stringify(full, null, 2)], { type: "application/json" }));
@@ -85,6 +85,9 @@ const ACT = {
   },
   pickFolder: () => document.getElementById("pick_dir").click(),
   pickFiles: () => document.getElementById("pick_files").click(),
+  askResetSprint: () => openDlg("Reset the sprint plan?", `<p class="muted">This unticks every timeline and checklist item and puts the original plan back. Your marks, notes and everything else stay as they are.</p>
+    <button class="btn pri w" data-act="resetSprint" type="button">Reset to seed</button>`),
+  resetSprint: () => { sprint.resetToSeed(); document.getElementById("dlg").close(); render(); toast("Sprint plan reset"); },
   quickTask: () => openDlg("Add a task", addTaskForm()),
   quickRem: () => openDlg("Add a reminder", remForm()),
   closeDlg: () => document.getElementById("dlg").close(),
@@ -93,6 +96,8 @@ const ACT = {
 // ═════════════ Change / input handlers ═════════════
 const CHG = {
   taskDone: el => { S.tasks[Number(el.dataset.i)].done = el.checked; commit(); },
+  sprintMilestone: el => { sprint.toggleMilestone(el.dataset.id); render(); },
+  sprintItem: el => { sprint.toggleChecklistItem(el.dataset.id); render(); },
   eve: el => { S.study_plan.eve = S.study_plan.eve || {}; const s = S.study_plan.eve[el.dataset.d] = S.study_plan.eve[el.dataset.d] || {}; s[el.dataset.k] = el.checked; save(); },
   crsElig: el => { const c = course(); c[el.dataset.f] = el.value === "" ? null : el.value === "yes"; commit(); },
   crsNum: el => {
@@ -210,6 +215,7 @@ async function importFiles(list) {
     }
   }
   if (!n) { toast("No tracker files found there. Pick the data folder or a backup file."); return; }
+  if (data.sprint) { sprint.replaceState(data.sprint); delete data.sprint; }
   const hadClear = data.settings && data.settings.cleared_asg_et;
   S = normalise({ ...data, settings: { ...(data.settings || {}), name: (data.settings || {}).name || S.settings.name } });
   S.settings.hide_import_hint = true; delete S.settings.fresh;
@@ -225,7 +231,7 @@ document.addEventListener("click", e => {
 document.addEventListener("change", e => { const el = e.target.closest("[data-chg]"); if (el && CHG[el.dataset.chg]) CHG[el.dataset.chg](el, e); });
 document.addEventListener("input", e => { const el = e.target.closest("[data-inp]"); if (el && INP[el.dataset.inp]) INP[el.dataset.inp](el, e); });
 document.addEventListener("submit", e => { const f = e.target.closest("[data-form]"); if (f && FORMS[f.dataset.form]) { e.preventDefault(); FORMS[f.dataset.form](f, e); } });
-window.addEventListener("storage", e => { if (e.key === STORE_KEY) { load(); render(); } });
+window.addEventListener("storage", e => { if (e.key === STORE_KEY) { load(); render(); } else if (e.key === IITM_SPRINT_STORAGE_KEY) { sprint.reload(); render(); } });
 window.addEventListener("hashchange", () => { const p = PAGES.find(x => x.toLowerCase() === location.hash.slice(1)); if (p && p !== U.page) { U.page = p; render(false); } });
 
 load();

@@ -169,6 +169,20 @@ details.exp summary { cursor: pointer; font-weight: 700; }
   padding: 12px 18px; margin-bottom: 16px; }
 .hint .t { flex: 1; }
 
+/* exam sprint */
+.sp-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.sp-block { border-left: 5px solid var(--c); }
+.sp-course { font-family: var(--hfont); font-size: 1.2rem; font-weight: 600; margin: 6px 0 4px; }
+.sp-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px dashed var(--line); cursor: pointer; }
+.sp-row:last-child { border-bottom: none; }
+.sp-row input { flex: none; }
+.sp-row .t { flex: 1; }
+.sp-row .t .muted { display: block; }
+.sp-row.done .t { opacity: 0.55; text-decoration: line-through; }
+.sp-pct { font-weight: 800; font-size: 0.86rem; min-width: 40px; text-align: right; }
+.sp-gh { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.sp-group { margin-top: 18px; }
+
 /* heads up */
 .rem-row { display: flex; justify-content: flex-end; margin: -8px 0 14px; }
 .remtab { position: relative; width: 320px; z-index: 5; background: var(--card); border: 1px solid var(--line);
@@ -225,6 +239,7 @@ dialog h3 { margin: 0 0 12px; }
 .empty { text-align: center; padding: 10px 0; }
 .chart-legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.8rem; color: var(--muted); margin-top: 6px; }
 .chart-legend span i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+@media (max-height: 880px) and (min-width: 761px) { .nav { gap: 1px; } .nav button { padding: 5px 4px 4px; gap: 2px; } }
 @media (max-width: 760px) {
   :root { --rail: 0px; }
   .rail { position: fixed; top: auto; bottom: 0; left: 0; right: 0; width: auto; height: 68px; flex-direction: row; padding: 6px; overflow-x: auto; }
@@ -633,6 +648,7 @@ const IP = {
   task: '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
   note: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/>',
   cal: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  flag: '<path d="M4 22V4M4 4s2-1 5-1 5 2 8 2 3-1 3-1v11s-1 1-3 1-5-2-8-2-5 1-5 1"/>',
   timer: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/>',
   calc: '<rect x="4" y="2" width="16" height="20" rx="2"/><rect x="8" y="6" width="8" height="4" rx="1"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01"/>',
   rules: '<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M9 12h6M9 16h4"/>',
@@ -739,10 +755,97 @@ function lineChart(series) {
   return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">${g}</svg>`;
 }
 const legend = ids => `<div class="chart-legend">${ids.map(id => `<span><i style="background:${col(id)}"></i>${esc(short(id))}</span>`).join("")}</div>`;
+// Exam sprint plan: the starting data, kept in this browser under its own key.
+const IITM_SPRINT_STORAGE_KEY = "iitm_tracker_sprint_v1";
+
+const iitmSprintSeed = {
+  targetCgpaBand: "8.5+",
+  examWindow: {
+    oppe2Date: "2027-01-03",
+    endTermDate: "2027-01-10",
+  },
+  dailyBlocks: [
+    { id: "morning", label: "Morning (08:30–12:30)", course: "Maths 2", focus: "Khan/3B1B concept clip + GA/PYQ + error log" },
+    { id: "afternoon", label: "Afternoon (14:00–18:00)", course: "Stats 2", focus: "Khan/StatQuest clarity + inference/tests + formula card" },
+    { id: "evening", label: "Evening (19:30–22:30)", course: "Python OPPE 2 → End Term", focus: "No-autocomplete drills pre-Jan 3; I/O, Pandas & English 2 post-Jan 3" },
+  ],
+  timelines: [
+    { id: "m1", range: "2026-12-23..2026-12-25", title: "W1–W4 Foundations + OPPE Drills", done: false },
+    { id: "m2", range: "2026-12-26..2026-12-28", title: "W5–W8 Core + Bug-Fix Drills", done: false },
+    { id: "m3", range: "2026-12-29..2027-01-02", title: "W9–W10 + 2x/day OPPE 2 Mocks", done: false },
+    { id: "m4", range: "2027-01-03", title: "Python OPPE 2 Exam", done: false },
+    { id: "m5", range: "2027-01-04..2027-01-09", title: "W11–W12 + Full End Term PYQs", done: false },
+    { id: "m6", range: "2027-01-10", title: "End Term Examinations", done: false },
+  ],
+  resources: {
+    maths2: "https://www.khanacademy.org/math/linear-algebra",
+    stats2: "https://www.khanacademy.org/math/ap-statistics",
+    python: "https://www.youtube.com/playlist?list=PL-osiE80TeTskrapNbzXhwoFUiLCjGgY7",
+  },
+  checklist: [
+    { id: "1", course: "Maths 2", label: "Clear W1-W4 matrices, Gaussian elimination & Khan clips", checked: false },
+    { id: "2", course: "Maths 2", label: "Clear W5-W8 vector spaces, rank-nullity & Gram-Schmidt", checked: false },
+    { id: "3", course: "Maths 2", label: "Clear W9-W12 multivariable calculus & 2 full PYQs", checked: false },
+    { id: "4", course: "Stats 2", label: "Clear W1-W5 joint RVs, expectation & limit theorems", checked: false },
+    { id: "5", course: "Stats 2", label: "Clear W7-W9 estimation & Bayesian inference", checked: false },
+    { id: "6", course: "Stats 2", label: "Clear W10-W12 hypothesis testing & decision table", checked: false },
+    { id: "7", course: "Python OPPE 2", label: "Complete 10 no-autocomplete dict/list/string coding drills", checked: false },
+    { id: "8", course: "Python OPPE 2", label: "Finish 4 timed mock OPPE 2 runs before Jan 3", checked: false },
+    { id: "9", course: "End Term & English", label: "Cover post-OPPE file I/O, Pandas basics & English 2 PYQs", checked: false },
+  ],
+};
+
+const isSprintState = (s) =>
+  !!s && ["dailyBlocks", "timelines", "checklist"].every((k) => Array.isArray(s[k]));
+
+function hydrateTrackerState() {
+  try {
+    const existing = JSON.parse(localStorage.getItem(IITM_SPRINT_STORAGE_KEY));
+    if (isSprintState(existing)) return existing;
+    localStorage.setItem(IITM_SPRINT_STORAGE_KEY, JSON.stringify(iitmSprintSeed));
+  } catch (e) { /* unreadable data or blocked storage: start from the seed */ }
+  return iitmSprintSeed;
+}
+// Same job as a React useSprintTracker hook, in plain JS because this app doesn't use React.
+// The caller re-renders after a change.
+
+function useSprintTracker({ onSaveError = () => {} } = {}) {
+  let state = hydrateTrackerState();
+
+  const setState = (update) => {
+    state = update(state);
+    try { localStorage.setItem(IITM_SPRINT_STORAGE_KEY, JSON.stringify(state)); }
+    catch (e) { onSaveError(e); }
+  };
+
+  const toggleChecklistItem = (id) =>
+    setState((prev) => ({
+      ...prev,
+      checklist: prev.checklist.map((item) =>
+        item.id === id ? { ...item, checked: !item.checked } : item
+      ),
+    }));
+
+  const toggleMilestone = (id) =>
+    setState((prev) => ({
+      ...prev,
+      timelines: prev.timelines.map((m) =>
+        m.id === id ? { ...m, done: !m.done } : m
+      ),
+    }));
+
+  const resetToSeed = () => setState(() => iitmSprintSeed);
+  // For restoring a backup. Ignores anything that isn't a sprint plan.
+  const replaceState = (next) => { if (isSprintState(next)) setState(() => next); };
+  // Picks up changes made in another tab.
+  const reload = () => { state = hydrateTrackerState(); };
+
+  return { get state() { return state; }, toggleChecklistItem, toggleMilestone, resetToSeed, replaceState, reload };
+}
 // ── UI state (not saved) ──
 const U = { page: "Home", crsSel: null, notesSel: null, revSel: null, ttMonth: null, ttWeek: null, ttTab: "mine", assume: {}, cgTarget: null, sim: {} };
-const PAGES = ["Home", "Courses", "Tasks", "Notes", "Planner", "Study", "CGPA", "Criteria", "Degree"];
-const PAGE_IC = { Home: "home", Courses: "book", Tasks: "task", Notes: "note", Planner: "cal", Study: "timer", CGPA: "calc", Criteria: "rules", Degree: "cap" };
+const PAGES = ["Home", "Courses", "Tasks", "Notes", "Planner", "Timelines", "Study", "CGPA", "Criteria", "Degree"];
+const PAGE_IC = { Home: "home", Courses: "book", Tasks: "task", Notes: "note", Planner: "cal", Timelines: "flag", Study: "timer", CGPA: "calc", Criteria: "rules", Degree: "cap" };
 
 const pills = (kind, sel) => `<div class="pills">${currentAll().map(c =>
   `<button class="pill-b${c.id === sel ? " on" : ""}" style="--cc:${col(c.id)}" data-act="pick" data-k="${kind}" data-v="${c.id}">${subjIc(c.id)}${esc(short(c.id))}</button>`).join("")}</div>`;
@@ -830,6 +933,7 @@ function pageHome() {
     <div class="tile2"><div class="kpi-l">CGPA</div><div class="big2">${cg ? cg.toFixed(2) : "—"}</div><div class="muted">${cg ? "Term 1 locked in" : "Add Term 1 grades on Degree"}</div></div>
     <div class="tile2"><div class="kpi-l">Credits · ${cr} of 142</div><div class="segs">${segs}</div><div class="muted">Each block is one 4-credit course</div></div>
     <div class="tile2"><div class="kpi-l">Today · ${r2(hToday).toFixed(1)} / ${dgoal} h goal</div><div class="heatrow">${dots}</div><div class="muted">Goal met ${met}/7 days · ${wk.toFixed(1)} h this week · ${streak}-day streak</div></div></div>`;
+  h += sprintBlocks();
   // subjects
   const cur = current();
   h += `<div class="sec2">Subjects</div><div class="grid g4">`;
@@ -1234,8 +1338,43 @@ function pageDegree() {
       <button class="btn pri" data-act="backup">${ic("down")} Download backup</button></div></div>`;
   return h;
 }
+// ═════════════ Exam sprint (daily blocks on Home, Timelines page) ═════════════
+const sprint = useSprintTracker({ onSaveError: () => toast("Couldn't save: browser storage is full or blocked") });
+const pctDone = (list, key) => list.length ? Math.round(list.filter(x => x[key]).length / list.length * 100) : 0;
+// "Python OPPE 2" → t2_py, so sprint items share their subject's colour.
+const sprintCol = name => col(Object.keys(SHORT).find(id => name.includes(SHORT[id].split(" ")[0])));
+const progressBar = (label, p) => `<div class="bar" role="progressbar" aria-label="${esc(label)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p}"><span style="width:${p}%"></span></div>`;
+
+function sprintBlocks() {
+  const blocks = sprint.state.dailyBlocks.map(b => `<div class="tile2 sp-block" style="--c:${sprintCol(b.course)}">
+    <div class="kpi-l">${esc(b.label)}</div><div class="sp-course">${esc(b.course)}</div><div class="muted">${esc(b.focus)}</div></div>`).join("");
+  return `<div class="sp-head"><div class="sec2">Daily sprint blocks</div><button class="btn sm" data-act="go" data-v="Timelines">See timelines ${ic("right")}</button></div>
+    <div class="grid g3">${blocks}</div>`;
+}
+function milestoneRow(m) {
+  const [from, to = from] = m.range.split("..").map(toD);
+  const toStart = diffD(from, TODAY), toEnd = diffD(to, TODAY);
+  const when = m.done ? chip("Done", "ok") : toEnd < 0 ? chip("Overdue", "bad") : toStart <= 0 ? chip("Now", "warn") : chip(daysTxt(toStart));
+  const dates = diffD(to, from) ? `${fADM(from)} – ${fADM(to)}` : fADM(from), p = m.done ? 100 : 0;
+  return `<label class="sp-row${m.done ? " done" : ""}"><input type="checkbox" data-chg="sprintMilestone" data-id="${esc(m.id)}"${m.done ? " checked" : ""}>
+    <span class="t"><b>${esc(m.title)}</b><span class="muted">${dates}</span></span>${when}<span class="sp-pct">${p}%</span></label>`;
+}
+function pageTimelines() {
+  const { timelines, checklist, targetCgpaBand } = sprint.state;
+  const mp = pctDone(timelines, "done"), cp = pctDone(checklist, "checked");
+  const groups = [...new Set(checklist.map(i => i.course))].map(name => {
+    const items = checklist.filter(i => i.course === name), p = pctDone(items, "checked");
+    return `<div class="sp-group"><div class="sp-gh"><span><span class="sdot" style="background:${sprintCol(name)}"></span><b>${esc(name)}</b></span><span class="sp-pct">${p}%</span></div>
+      ${items.map(i => `<label class="sp-row${i.checked ? " done" : ""}"><input type="checkbox" data-chg="sprintItem" data-id="${esc(i.id)}"${i.checked ? " checked" : ""}><span class="t">${esc(i.label)}</span></label>`).join("")}</div>`;
+  }).join("");
+  const summary = (title, list, key, p) => `<h4>${title}</h4><div class="sp-gh"><span class="muted">${list.filter(x => x[key]).length} of ${list.length} done</span><span class="sp-pct">${p}%</span></div>${progressBar(title, p)}`;
+  return `<div class="sp-head" style="margin-bottom:16px"><div class="muted">Target CGPA ${esc(targetCgpaBand)}. Tick things off as you finish them.</div>
+      <button class="btn sm" data-act="askResetSprint">Reset to seed</button></div>
+    <div class="grid g2"><div class="card">${summary("Timelines", timelines, "done", mp)}<div style="margin-top:10px">${timelines.map(milestoneRow).join("")}</div></div>
+    <div class="card">${summary("Sprint checklist", checklist, "checked", cp)}${groups}</div></div>`;
+}
 // ═════════════ Render ═════════════
-const RENDER = { Home: pageHome, Courses: pageCourses, Tasks: pageTasks, Notes: pageNotes, Planner: pagePlanner, Study: pageStudy, CGPA: pageCgpa, Criteria: pageCriteria, Degree: pageDegree };
+const RENDER = { Home: pageHome, Courses: pageCourses, Tasks: pageTasks, Notes: pageNotes, Planner: pagePlanner, Timelines: pageTimelines, Study: pageStudy, CGPA: pageCgpa, Criteria: pageCriteria, Degree: pageDegree };
 function renderRail() {
   document.getElementById("nav").innerHTML = PAGES.map(p => `<button class="${p === U.page ? "on" : ""}" data-act="go" data-v="${p}">${ic(PAGE_IC[p])}<span>${p}</span></button>`).join("");
 }
@@ -1312,7 +1451,7 @@ const ACT = {
   backup: () => {
     const full = {
       courses: S.courses, reminders: S.reminders, notes: S.notes, study_log: S.study_log, study_timer: S.study_timer, study_plan: S.study_plan,
-      settings: S.settings, term_dates: S.timeline, tasks: S.tasks, my_links: S.my_links, timetable: S.timetable, mock_tests: S.mocks,
+      settings: S.settings, term_dates: S.timeline, tasks: S.tasks, my_links: S.my_links, timetable: S.timetable, mock_tests: S.mocks, sprint: sprint.state,
     };
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([JSON.stringify(full, null, 2)], { type: "application/json" }));
@@ -1321,6 +1460,9 @@ const ACT = {
   },
   pickFolder: () => document.getElementById("pick_dir").click(),
   pickFiles: () => document.getElementById("pick_files").click(),
+  askResetSprint: () => openDlg("Reset the sprint plan?", `<p class="muted">This unticks every timeline and checklist item and puts the original plan back. Your marks, notes and everything else stay as they are.</p>
+    <button class="btn pri w" data-act="resetSprint" type="button">Reset to seed</button>`),
+  resetSprint: () => { sprint.resetToSeed(); document.getElementById("dlg").close(); render(); toast("Sprint plan reset"); },
   quickTask: () => openDlg("Add a task", addTaskForm()),
   quickRem: () => openDlg("Add a reminder", remForm()),
   closeDlg: () => document.getElementById("dlg").close(),
@@ -1329,6 +1471,8 @@ const ACT = {
 // ═════════════ Change / input handlers ═════════════
 const CHG = {
   taskDone: el => { S.tasks[Number(el.dataset.i)].done = el.checked; commit(); },
+  sprintMilestone: el => { sprint.toggleMilestone(el.dataset.id); render(); },
+  sprintItem: el => { sprint.toggleChecklistItem(el.dataset.id); render(); },
   eve: el => { S.study_plan.eve = S.study_plan.eve || {}; const s = S.study_plan.eve[el.dataset.d] = S.study_plan.eve[el.dataset.d] || {}; s[el.dataset.k] = el.checked; save(); },
   crsElig: el => { const c = course(); c[el.dataset.f] = el.value === "" ? null : el.value === "yes"; commit(); },
   crsNum: el => {
@@ -1446,6 +1590,7 @@ async function importFiles(list) {
     }
   }
   if (!n) { toast("No tracker files found there. Pick the data folder or a backup file."); return; }
+  if (data.sprint) { sprint.replaceState(data.sprint); delete data.sprint; }
   const hadClear = data.settings && data.settings.cleared_asg_et;
   S = normalise({ ...data, settings: { ...(data.settings || {}), name: (data.settings || {}).name || S.settings.name } });
   S.settings.hide_import_hint = true; delete S.settings.fresh;
@@ -1461,7 +1606,7 @@ document.addEventListener("click", e => {
 document.addEventListener("change", e => { const el = e.target.closest("[data-chg]"); if (el && CHG[el.dataset.chg]) CHG[el.dataset.chg](el, e); });
 document.addEventListener("input", e => { const el = e.target.closest("[data-inp]"); if (el && INP[el.dataset.inp]) INP[el.dataset.inp](el, e); });
 document.addEventListener("submit", e => { const f = e.target.closest("[data-form]"); if (f && FORMS[f.dataset.form]) { e.preventDefault(); FORMS[f.dataset.form](f, e); } });
-window.addEventListener("storage", e => { if (e.key === STORE_KEY) { load(); render(); } });
+window.addEventListener("storage", e => { if (e.key === STORE_KEY) { load(); render(); } else if (e.key === IITM_SPRINT_STORAGE_KEY) { sprint.reload(); render(); } });
 window.addEventListener("hashchange", () => { const p = PAGES.find(x => x.toLowerCase() === location.hash.slice(1)); if (p && p !== U.page) { U.page = p; render(false); } });
 
 load();
