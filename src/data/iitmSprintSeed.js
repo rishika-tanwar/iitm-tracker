@@ -1,31 +1,30 @@
-// Exam sprint plan, 23 Dec 2026 (afternoon) to 10 Jan 2027, kept in this browser under its own key.
-export const IITM_SPRINT_STORAGE_KEY = "iitm_tracker_sprint_v2";
+// Exam sprint plan, 23 Dec 2026 (5:30 PM) to 10 Jan 2027, kept in this browser under its own key.
+export const IITM_SPRINT_STORAGE_KEY = "iitm_tracker_sprint_v3";
 
 const TIMES = {
-  morning: "Morning (08:30–11:30)",
-  afternoon: "Afternoon (13:30–16:30)",
-  evening: "Evening (17:30–20:00)",
-  night: "Night (21:30–23:15)",
+  morning: "Morning (8:30 AM – 11:30 AM)",
+  afternoon: "Afternoon (1:30 PM – 4:30 PM)",
+  evening: "Evening (5:30 PM – 8:00 PM)",
+  night: "Night (9:30 PM – 11:15 PM)",
 };
 // verify: weeks whose topics still need checking against the portal syllabus.
 const slot = (time, title, topic, verify = "") => ({ label: TIMES[time] || time, title, topic, verify });
 const errorRedo = () => slot("night", "Error log + cross-check", "Redo wrong questions + 30-min weak-topic drill");
-const day = (date, title, slots, exam = "") => ({ date, title, slots, exam, done: false });
+const day = (date, title, slots, { exam = "", note = "" } = {}) => ({ date, title, slots, exam, note, done: false });
 
-const taper = (date, last) => day(date, "OPPE 2 taper + End Term hold", [
+const taper = (date, evening) => day(date, "OPPE 2 taper + End Term hold", [
   slot("morning", "Maths 2 PYQs", "90–120 min today, shared with Stats 2"),
   slot("afternoon", "Stats 2 PYQs", "90–120 min today, shared with Maths 2"),
-  ...last,
+  evening,
 ]);
 const alternatePyqs = (date) => day(date, "Alternate full timed PYQs", [
   slot("morning", "Maths 2 · full timed PYQ", "On paper, then error log"),
   slot("afternoon", "Stats 2 · full timed PYQ", "On paper, then formula card"),
-  slot("evening", "Python", "File I/O, Pandas & W12 patch", "W12"),
   slot("night", "Repeat mistakes", "Past errors & test-selection rules"),
 ]);
 
 export const iitmSprintSeed = {
-  version: 2,
+  version: 3,
   targetCgpaBand: "8.5+",
   examWindow: {
     oppe2Date: "2027-01-03",
@@ -35,7 +34,7 @@ export const iitmSprintSeed = {
   dailyBlocks: [
     { id: "morning", label: TIMES.morning, course: "Maths 2", focus: "20-min clip → paper PYQs/GAs → error log" },
     { id: "afternoon", label: TIMES.afternoon, course: "Stats 2", focus: "20-min clip → distributions/tests/MCQs → formula card" },
-    { id: "evening", label: TIMES.evening, course: "Python", focus: "Pre-Jan 3: 2 timed no-AI drills/mocks. Post-Jan 3: file I/O, Pandas & W12 patch" },
+    { id: "evening", label: TIMES.evening, course: "Python", focus: "Pre-Jan 3: 2 timed no-AI drills/mocks. Post-Jan 3: W11, W12 check & output tracing" },
     { id: "night", label: TIMES.night, course: "Error log + cross-check", focus: "Redo wrong questions + 30-min weak-topic drill" },
   ],
   timelines: [
@@ -60,14 +59,13 @@ export const iitmSprintSeed = {
     { id: "11", course: "End Term", label: "Rewrite the 2-page formula sheet", checked: false },
   ],
   days: [
-    day("2026-12-23", "Afternoon kickoff", [
-      slot("afternoon", "Stats 2 · W1–W2", "Joint/marginal/conditional PMFs, independence, sum/min/max"),
-      slot("evening", "Python · W1–W3", "Strings, slicing, if/elif/else, for/while loops"),
-      slot("night", "Maths 2 · W1–W2", "Vectors, matrices, determinants, Cramer's rule, Gaussian elimination"),
-    ]),
+    day("2026-12-23", "5:30 PM start", [
+      slot("evening", "Python · W1–W3 drills", "Strings, slicing, conditionals, loops"),
+      slot("night", "Maths 2 · W1–W2", "Vectors, matrices, determinants, Gaussian elimination"),
+    ], { note: "Stats 2 W1–W2 moved to the warmup on Thursday afternoon, 24 Dec." }),
     day("2026-12-24", "W3–W4", [
       slot("morning", "Maths 2 · W3–W4", "Vector spaces, independence, basis, rank/dimension"),
-      slot("afternoon", "Stats 2 · W3–W4", "Expectation, variance, covariance, CDF/PDF"),
+      slot("afternoon", "Stats 2 · W1–W2 warmup + W3–W4", "Joint PMFs & independence, then expectation, covariance, CDF/PDF"),
       slot("evening", "Python · W4–W5", "Lists/sets/tuples, comprehensions, dicts, lambda/zip/map/filter"),
       errorRedo(),
     ]),
@@ -107,15 +105,15 @@ export const iitmSprintSeed = {
       slot("evening", "Python · 2 OPPE mocks", "Both timed, no AI"),
       slot("night", "OPPE bug log", "Go over the bugs from your mocks"),
     ]),
-    taper("2026-12-31", [slot("evening", "Python · 1 mock", "Timed, no AI"), errorRedo()]),
-    taper("2027-01-01", [slot("evening", "Python · 1 mock", "Timed, no AI"), errorRedo()]),
-    taper("2027-01-02", [slot("evening", "Python · light review", "45 min only")]),
+    taper("2026-12-31", slot("evening", "Python · 1 mock", "Timed, no AI")),
+    taper("2027-01-01", slot("evening", "Python · 1 mock", "Timed, no AI")),
+    taper("2027-01-02", slot("evening", "Python · light review", "45 min only")),
     // Exam timings come from the hall ticket, so exam days have no clock times.
     day("2027-01-03", "Python OPPE 2", [
-      slot("Before the exam", "Quick scan", "30 min only"),
+      slot("Before the exam", "Quick scan", "30 min in the morning, nothing more"),
       slot("Exam", "Python OPPE 2", "Check your hall ticket for the time"),
       slot("After the exam", "Maths 2 review", "90 min on Hessian & extrema"),
-    ], "OPPE 2"),
+    ], { exam: "OPPE 2" }),
     day("2027-01-04", "Weak-topic drills", [
       slot("morning", "Maths 2 · W7–W12", "Weak-topic drills"),
       slot("afternoon", "Stats 2 · W7–W12", "Weak-topic drills"),
@@ -136,9 +134,9 @@ export const iitmSprintSeed = {
       slot("Get ready", "ID & admit card check", "Pack them for tomorrow"),
     ]),
     day("2027-01-10", "End Term", [
-      slot("Before the exam", "Quick scan", "30 min only"),
+      slot("Before the exam", "Quick scan", "30 min in the morning, nothing more"),
       slot("Exam", "End Term examinations", "Check your hall ticket for the time"),
-    ], "End Term"),
+    ], { exam: "End Term" }),
   ],
   resources: [
     { course: "Maths 2", links: [
@@ -174,7 +172,7 @@ export function withSavedProgress(saved) {
   };
 }
 
-// Earlier sprint versions (iitm_tracker_sprint_v1, iitm_tracker_planner_v1). Marks and notes use a different key.
+// Earlier sprint versions, such as iitm_tracker_sprint_v2 and iitm_tracker_planner_v1. Marks and notes use a different key.
 function clearLegacySprintKeys() {
   Object.keys(localStorage)
     .filter((k) => /^iitm_tracker_(sprint|planner)_/.test(k) && k !== IITM_SPRINT_STORAGE_KEY)

@@ -196,6 +196,8 @@ const wday = d => (d.getDay() + 6) % 7;
 const fDM = d => `${pad(d.getDate())} ${MON[d.getMonth()]}`;
 const fADM = d => `${WD[wday(d)]}, ${fDM(d)}`;
 const daysTxt = n => n === 0 ? "today" : (n === 1 ? "tomorrow" : `in ${n} days`);
+// "23 Dec, 16:05" → "23 Dec, 4:05 PM"
+const time12 = s => String(s).replace(/(\d{2}):(\d{2})$/, (_, h, m) => `${h % 12 || 12}:${m} ${h < 12 ? "AM" : "PM"}`);
 const now = () => new Date();
 let TODAY = toD(iso(now()));
 let TODAY_S = iso(TODAY);

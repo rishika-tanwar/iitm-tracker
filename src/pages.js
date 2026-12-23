@@ -224,7 +224,7 @@ function pageNotes() {
   const all = currentAll();
   if (!all.length) return `<div class="alert alert-info">No current-term courses.</div>`;
   if (!all.find(c => c.id === U.notesSel)) U.notesSel = all[0].id;
-  const sel = U.notesSel, txt = S.notes[sel] || "", edited = S.notes[sel + "::edited"] || "";
+  const sel = U.notesSel, txt = S.notes[sel] || "", edited = time12(S.notes[sel + "::edited"] || "");
   const mine = S.my_links[sel] || [];
   const words = txt.trim() ? txt.trim().split(/\s+/).length : 0;
   const links = mine.map((l, i) => {
