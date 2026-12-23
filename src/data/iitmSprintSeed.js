@@ -149,7 +149,8 @@ export const iitmSprintSeed = {
     { course: "Maths 2", links: [
       ["Khan Academy: linear algebra", "https://www.khanacademy.org/math/linear-algebra"],
       ["Khan Academy: multivariable calculus", "https://www.khanacademy.org/math/multivariable-calculus"],
-      ["3Blue1Brown: Essence of Linear Algebra", "https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab"]] },
+      ["3Blue1Brown: Essence of Linear Algebra", "https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab"],
+      ["Professor Dave: Mathematics (All Of It)", "https://www.youtube.com/playlist?list=PLybg94GvOJ9FoGQeUMFZ4SWZsr30jlUYK"]] },
     { course: "Stats 2", links: [
       ["Khan Academy: statistics", "https://www.khanacademy.org/math/ap-statistics"],
       ["Khan Academy: confidence intervals", "https://www.khanacademy.org/math/statistics-probability/confidence-intervals-one-sample"],
@@ -157,7 +158,12 @@ export const iitmSprintSeed = {
       ["StatQuest", "https://www.youtube.com/@statquest"]] },
     { course: "Python", links: [
       ["Corey Schafer: Python tutorials", "https://www.youtube.com/playlist?list=PL-osiE80TeTskrapNbzXhwoFUiLCjGgY7"],
-      ["CS50P", "https://cs50.harvard.edu/python/"]] },
+      ["CS50P", "https://cs50.harvard.edu/python/"],
+      ["CampusX: 100 Days of Python Programming", "https://www.youtube.com/playlist?list=PLKnIA16_Rmvb1RYR-iTA_hzckhdONtSW4"],
+      ["CampusX: NumPy", "https://www.youtube.com/playlist?list=PLKnIA16_Rmvb-ToL3RQ_bwxG4_ND-0-DT"],
+      ["CampusX: Pandas", "https://www.youtube.com/playlist?list=PLKnIA16_RmvbR85fgbfVRKOiMokUKVupy"],
+      ["freeCodeCamp: Python course (video)", "https://www.youtube.com/watch?v=eWRfhZUzrAc"],
+      ["freeCodeCamp: Python certification", "https://www.freecodecamp.org/learn/python-v9/"]] },
   ],
 };
 
