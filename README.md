@@ -26,6 +26,4 @@ Or click the green **Code** button, choose **Download ZIP**, unzip it and double
 
 The app is built from the parts in `src/`. After editing them, run `sh src/build.sh` to rebuild `index.html`.
 
-The day-by-day sprint on the Planner page comes from `src/data/iitmDayPlan.js`.
-
-The exam sprint plan starts from `src/data/iitmSprintSeed.js`. If you change it, press **Reset to seed** on the Timelines page to load the new version; this clears your ticks.
+The exam sprint (Home blocks, Timelines and the Planner day cards) comes from `src/data/iitmSprintSeed.js`. Edits show up after a rebuild and keep the ticks already saved. **Reset to seed** on the Timelines page clears all sprint ticks.

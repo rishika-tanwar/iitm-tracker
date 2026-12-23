@@ -198,17 +198,9 @@ details.exp summary { cursor: pointer; font-weight: 700; }
 .dp-day.exam.on { border-color: var(--acc); box-shadow: inset 0 0 0 2px var(--acc); }
 .dp-sel { margin: 16px 0 12px; }
 .dp-done { display: flex; align-items: center; gap: 8px; font-weight: 700; cursor: pointer; white-space: nowrap; }
-.dp-slot { padding: 16px 18px; }
-.dp-steps { margin: 8px 0 0; padding-left: 16px; font-size: 0.86rem; color: var(--muted); }
-.dp-steps li { margin: 3px 0; }
-.dp-links { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 10px; }
-.dp-link { font-size: 0.82rem; font-weight: 600; }
-.dp-note { margin-top: 12px; }
-.dp-src-t { margin: 16px 0 10px; }
-.dp-rules { margin: 0 0 16px; }
-.dp-row { display: grid; grid-template-columns: 74px 1fr; gap: 8px; padding: 9px 0; border-top: 1px dashed var(--line); font-size: 0.9rem; }
-.dp-row .dp-links { margin-top: 3px; }
-.dp-topic { font-weight: 600; margin-bottom: 4px; }
+.dp-verify { margin-top: 10px; }
+.dp-res-t { margin: 16px 0 10px; }
+.dp-link { display: block; font-size: 0.9rem; font-weight: 600; margin: 8px 0; }
 
 /* heads up */
 .rem-row { display: flex; justify-content: flex-end; margin: -8px 0 14px; }
@@ -783,160 +775,200 @@ function lineChart(series) {
   return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">${g}</svg>`;
 }
 const legend = ids => `<div class="chart-legend">${ids.map(id => `<span><i style="background:${col(id)}"></i>${esc(short(id))}</span>`).join("")}</div>`;
-// Exam sprint plan: the starting data, kept in this browser under its own key.
-const IITM_SPRINT_STORAGE_KEY = "iitm_tracker_sprint_v1";
+// Exam sprint plan, 23 Dec 2026 (afternoon) to 10 Jan 2027, kept in this browser under its own key.
+const IITM_SPRINT_STORAGE_KEY = "iitm_tracker_sprint_v2";
+
+const TIMES = {
+  morning: "Morning (08:30–11:30)",
+  afternoon: "Afternoon (13:30–16:30)",
+  evening: "Evening (17:30–20:00)",
+  night: "Night (21:30–23:15)",
+};
+// verify: weeks whose topics still need checking against the portal syllabus.
+const slot = (time, title, topic, verify = "") => ({ label: TIMES[time] || time, title, topic, verify });
+const errorRedo = () => slot("night", "Error log + cross-check", "Redo wrong questions + 30-min weak-topic drill");
+const day = (date, title, slots, exam = "") => ({ date, title, slots, exam, done: false });
+
+const taper = (date, last) => day(date, "OPPE 2 taper + End Term hold", [
+  slot("morning", "Maths 2 PYQs", "90–120 min today, shared with Stats 2"),
+  slot("afternoon", "Stats 2 PYQs", "90–120 min today, shared with Maths 2"),
+  ...last,
+]);
+const alternatePyqs = (date) => day(date, "Alternate full timed PYQs", [
+  slot("morning", "Maths 2 · full timed PYQ", "On paper, then error log"),
+  slot("afternoon", "Stats 2 · full timed PYQ", "On paper, then formula card"),
+  slot("evening", "Python", "File I/O, Pandas & W12 patch", "W12"),
+  slot("night", "Repeat mistakes", "Past errors & test-selection rules"),
+]);
 
 const iitmSprintSeed = {
+  version: 2,
   targetCgpaBand: "8.5+",
   examWindow: {
     oppe2Date: "2027-01-03",
     endTermDate: "2027-01-10",
   },
+  plannerOpen: true,
   dailyBlocks: [
-    { id: "morning", label: "Morning (08:30–11:30)", course: "Maths 2", focus: "Khan/3B1B concept clip + GA/PYQ + error log" },
-    { id: "afternoon", label: "Afternoon (13:30–16:30)", course: "Stats 2", focus: "Khan/StatQuest clarity + inference/tests + formula card" },
-    { id: "evening", label: "Evening (17:30–20:00)", course: "Python OPPE 2 → End Term", focus: "No-autocomplete drills pre-Jan 3; file I/O & Pandas post-Jan 3" },
-    { id: "night", label: "Night (21:30–23:15)", course: "Error log + English 2", focus: "Redo only today's wrong questions + 30 min English 2" },
+    { id: "morning", label: TIMES.morning, course: "Maths 2", focus: "20-min clip → paper PYQs/GAs → error log" },
+    { id: "afternoon", label: TIMES.afternoon, course: "Stats 2", focus: "20-min clip → distributions/tests/MCQs → formula card" },
+    { id: "evening", label: TIMES.evening, course: "Python", focus: "Pre-Jan 3: 2 timed no-AI drills/mocks. Post-Jan 3: file I/O, Pandas & W12 patch" },
+    { id: "night", label: TIMES.night, course: "Error log + cross-check", focus: "Redo wrong questions + 30-min weak-topic drill" },
   ],
   timelines: [
-    { id: "m1", range: "2026-12-23..2026-12-25", title: "W1–W4 Foundations + OPPE Drills", done: false },
-    { id: "m2", range: "2026-12-26..2026-12-28", title: "W5–W8 Core + Bug-Fix Drills", done: false },
-    { id: "m3", range: "2026-12-29..2027-01-02", title: "W9–W10 + 2x/day OPPE 2 Mocks", done: false },
+    { id: "m1", range: "2026-12-23..2026-12-25", title: "W1–W6 Foundations + Python W1–W8", done: false },
+    { id: "m2", range: "2026-12-26..2026-12-28", title: "W7–W10 Core + Python W9–W10 & OPPE Drills", done: false },
+    { id: "m3", range: "2026-12-29..2027-01-02", title: "W11–W12 + OPPE 2 Mocks & Taper", done: false },
     { id: "m4", range: "2027-01-03", title: "Python OPPE 2 Exam", done: false },
-    { id: "m5", range: "2027-01-04..2027-01-09", title: "W11–W12 + Full End Term PYQs", done: false },
+    { id: "m5", range: "2027-01-04..2027-01-09", title: "Weak Drills + Full End Term PYQs", done: false },
     { id: "m6", range: "2027-01-10", title: "End Term Examinations", done: false },
   ],
-  resources: {
-    maths2: "https://www.khanacademy.org/math/linear-algebra",
-    stats2: "https://www.khanacademy.org/math/ap-statistics",
-    python: "https://www.youtube.com/playlist?list=PL-osiE80TeTskrapNbzXhwoFUiLCjGgY7",
-  },
   checklist: [
-    { id: "1", course: "Maths 2", label: "Clear W1-W4 matrices, Gaussian elimination & Khan clips", checked: false },
-    { id: "2", course: "Maths 2", label: "Clear W5-W8 vector spaces, rank-nullity & Gram-Schmidt", checked: false },
-    { id: "3", course: "Maths 2", label: "Clear W9-W12 multivariable calculus & 2 full PYQs", checked: false },
-    { id: "4", course: "Stats 2", label: "Clear W1-W5 joint RVs, expectation & limit theorems", checked: false },
-    { id: "5", course: "Stats 2", label: "Clear W7-W9 estimation & Bayesian inference", checked: false },
-    { id: "6", course: "Stats 2", label: "Clear W10-W12 hypothesis testing & decision table", checked: false },
-    { id: "7", course: "Python OPPE 2", label: "Complete 10 no-autocomplete dict/list/string coding drills", checked: false },
-    { id: "8", course: "Python OPPE 2", label: "Finish 4 timed mock OPPE 2 runs before Jan 3", checked: false },
-    { id: "9", course: "End Term & English", label: "Cover post-OPPE file I/O, Pandas basics & English 2 PYQs", checked: false },
+    { id: "1", course: "Maths 2", label: "Clear W1–W4 matrices, Gaussian elimination & vector spaces", checked: false },
+    { id: "2", course: "Maths 2", label: "Clear W5–W8 linear maps, orthogonality & Gram-Schmidt", checked: false },
+    { id: "3", course: "Maths 2", label: "Clear W9–W12 gradients, Hessian & local extrema", checked: false },
+    { id: "4", course: "Stats 2", label: "Clear W1–W4 joint PMFs, expectation & CDF/PDF", checked: false },
+    { id: "5", course: "Stats 2", label: "Clear W5–W8 joint densities, MGFs & CLT", checked: false },
+    { id: "6", course: "Stats 2", label: "Clear W9–W12 estimation, Bayesian & hypothesis tests", checked: false },
+    { id: "7", course: "Python OPPE 2", label: "Clear W1–W10 topics", checked: false },
+    { id: "8", course: "Python OPPE 2", label: "Finish the timed no-AI mocks before Jan 3", checked: false },
+    { id: "9", course: "End Term", label: "Cover Python W11 & check W12 on the portal", checked: false },
+    { id: "10", course: "End Term", label: "Finish full timed Maths 2 & Stats 2 PYQs", checked: false },
+    { id: "11", course: "End Term", label: "Rewrite the 2-page formula sheet", checked: false },
+  ],
+  days: [
+    day("2026-12-23", "Afternoon kickoff", [
+      slot("afternoon", "Stats 2 · W1–W2", "Joint/marginal/conditional PMFs, independence, sum/min/max"),
+      slot("evening", "Python · W1–W3", "Strings, slicing, if/elif/else, for/while loops"),
+      slot("night", "Maths 2 · W1–W2", "Vectors, matrices, determinants, Cramer's rule, Gaussian elimination"),
+    ]),
+    day("2026-12-24", "W3–W4", [
+      slot("morning", "Maths 2 · W3–W4", "Vector spaces, independence, basis, rank/dimension"),
+      slot("afternoon", "Stats 2 · W3–W4", "Expectation, variance, covariance, CDF/PDF"),
+      slot("evening", "Python · W4–W5", "Lists/sets/tuples, comprehensions, dicts, lambda/zip/map/filter"),
+      errorRedo(),
+    ]),
+    day("2026-12-25", "W5–W6", [
+      slot("morning", "Maths 2 · W5–W6", "Null space/nullity, linear maps, ordered bases, kernel/image"),
+      slot("afternoon", "Stats 2 · W5–W6", "Continuous functions/expectations, jointly continuous RVs, conditional density"),
+      slot("evening", "Python · W6–W7 patch + W8", "File handling, Caesar cipher, error handling", "W6–W7"),
+      errorRedo(),
+    ]),
+    day("2026-12-26", "W7–W8", [
+      slot("morning", "Maths 2 · W7–W8", "Similarity, inner products, orthogonality, projections, Gram-Schmidt"),
+      slot("afternoon", "Stats 2 · W7–W8", "i.i.d. samples, sums of RVs, MGFs, CLT"),
+      slot("evening", "Python · W9", "Recursion, recursive sorting, binary search"),
+      slot("night", "PYQ sweep", "W1–W8 questions"),
+    ]),
+    day("2026-12-27", "W9", [
+      slot("morning", "Maths 2 · W9", "Multivariable limits/continuity, partial/directional derivatives, gradient"),
+      slot("afternoon", "Stats 2 · W9", "Parameter estimation, bias/variance/risk, MME, MLE"),
+      slot("evening", "Python · W10", "Exceptions, classes/objects, inheritance"),
+      slot("night", "Python mock", "1 timed run, no AI"),
+    ]),
+    day("2026-12-28", "W10", [
+      slot("morning", "Maths 2 · W10", "Steepest ascent/descent, tangent hyperplanes, critical points"),
+      slot("afternoon", "Stats 2 · W10", "Bayesian estimation, priors, model estimation"),
+      slot("evening", "Python · OPPE 2 drill", "Dict/list nesting, parsing, edge cases"),
+      slot("night", "Maths 2 error sheet", "Go back over your logged mistakes"),
+    ]),
+    day("2026-12-29", "W11–W12 + mocks", [
+      slot("morning", "Maths 2 · W11–W12", "Hessian matrix, local extrema f(x,y) & f(x,y,z), differentiability"),
+      slot("afternoon", "Stats 2 · W11", "Hypothesis testing, size/power, p-values, z-test"),
+      slot("evening", "Python · 2 OPPE mocks", "Both timed, no AI"),
+      slot("night", "Stats 2 formula card", "Bring it up to date"),
+    ]),
+    day("2026-12-30", "PYQs + mocks", [
+      slot("morning", "Maths 2 · W1–W6 PYQs", "On paper, then error log"),
+      slot("afternoon", "Stats 2 · W12", "t-test, chi-squared test for variance, two-sample z/F tests"),
+      slot("evening", "Python · 2 OPPE mocks", "Both timed, no AI"),
+      slot("night", "OPPE bug log", "Go over the bugs from your mocks"),
+    ]),
+    taper("2026-12-31", [slot("evening", "Python · 1 mock", "Timed, no AI"), errorRedo()]),
+    taper("2027-01-01", [slot("evening", "Python · 1 mock", "Timed, no AI"), errorRedo()]),
+    taper("2027-01-02", [slot("evening", "Python · light review", "45 min only")]),
+    // Exam timings come from the hall ticket, so exam days have no clock times.
+    day("2027-01-03", "Python OPPE 2", [
+      slot("Before the exam", "Quick scan", "30 min only"),
+      slot("Exam", "Python OPPE 2", "Check your hall ticket for the time"),
+      slot("After the exam", "Maths 2 review", "90 min on Hessian & extrema"),
+    ], "OPPE 2"),
+    day("2027-01-04", "Weak-topic drills", [
+      slot("morning", "Maths 2 · W7–W12", "Weak-topic drills"),
+      slot("afternoon", "Stats 2 · W7–W12", "Weak-topic drills"),
+      slot("evening", "Python · W11 + W12 check", "NumPy, Pandas, Matplotlib", "W12"),
+      errorRedo(),
+    ]),
+    day("2027-01-05", "Full End Term PYQs", [
+      slot("morning", "Maths 2 · End Term PYQ", "Full paper, timed"),
+      slot("afternoon", "Stats 2 · End Term PYQ", "Full paper, timed"),
+      slot("evening", "Python · W8–W11", "Output tracing"),
+      slot("night", "Formula sheet", "Rewrite the 2-page sheet"),
+    ]),
+    alternatePyqs("2027-01-06"),
+    alternatePyqs("2027-01-07"),
+    alternatePyqs("2027-01-08"),
+    day("2027-01-09", "Light day", [
+      slot("Light session", "Formula & theorem scan", "2 hours"),
+      slot("Get ready", "ID & admit card check", "Pack them for tomorrow"),
+    ]),
+    day("2027-01-10", "End Term", [
+      slot("Before the exam", "Quick scan", "30 min only"),
+      slot("Exam", "End Term examinations", "Check your hall ticket for the time"),
+    ], "End Term"),
+  ],
+  resources: [
+    { course: "Maths 2", links: [
+      ["Khan Academy: linear algebra", "https://www.khanacademy.org/math/linear-algebra"],
+      ["Khan Academy: multivariable calculus", "https://www.khanacademy.org/math/multivariable-calculus"],
+      ["3Blue1Brown: Essence of Linear Algebra", "https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab"]] },
+    { course: "Stats 2", links: [
+      ["Khan Academy: statistics", "https://www.khanacademy.org/math/ap-statistics"],
+      ["Khan Academy: confidence intervals", "https://www.khanacademy.org/math/statistics-probability/confidence-intervals-one-sample"],
+      ["Khan Academy: significance tests", "https://www.khanacademy.org/math/statistics-probability/significance-tests-one-sample"],
+      ["StatQuest", "https://www.youtube.com/@statquest"]] },
+    { course: "Python", links: [
+      ["Corey Schafer: Python tutorials", "https://www.youtube.com/playlist?list=PL-osiE80TeTskrapNbzXhwoFUiLCjGgY7"],
+      ["CS50P", "https://cs50.harvard.edu/python/"]] },
   ],
 };
 
 const isSprintState = (s) =>
-  !!s && ["dailyBlocks", "timelines", "checklist"].every((k) => Array.isArray(s[k]));
+  !!s && s.version === iitmSprintSeed.version && ["timelines", "checklist", "days"].every((k) => Array.isArray(s[k]));
+
+// The plan always comes from the seed; only ticks and the open/closed state come from saved data.
+function withSavedProgress(saved) {
+  const keep = (list, old, id, flag) => {
+    const on = new Set(old.filter((x) => x && x[flag] === true).map((x) => x[id]));
+    return list.map((x) => ({ ...x, [flag]: on.has(x[id]) }));
+  };
+  return {
+    ...iitmSprintSeed,
+    plannerOpen: saved.plannerOpen !== false,
+    timelines: keep(iitmSprintSeed.timelines, saved.timelines, "id", "done"),
+    checklist: keep(iitmSprintSeed.checklist, saved.checklist, "id", "checked"),
+    days: keep(iitmSprintSeed.days, saved.days, "date", "done"),
+  };
+}
+
+// Earlier sprint versions (iitm_tracker_sprint_v1, iitm_tracker_planner_v1). Marks and notes use a different key.
+function clearLegacySprintKeys() {
+  Object.keys(localStorage)
+    .filter((k) => /^iitm_tracker_(sprint|planner)_/.test(k) && k !== IITM_SPRINT_STORAGE_KEY)
+    .forEach((k) => localStorage.removeItem(k));
+}
 
 function hydrateTrackerState() {
   try {
-    const existing = JSON.parse(localStorage.getItem(IITM_SPRINT_STORAGE_KEY));
-    if (isSprintState(existing)) return existing;
+    clearLegacySprintKeys();
+    const raw = localStorage.getItem(IITM_SPRINT_STORAGE_KEY);
+    let saved = null;
+    try { saved = JSON.parse(raw); } catch (e) { /* unreadable: start from the seed */ }
+    if (isSprintState(saved)) return withSavedProgress(saved);
     localStorage.setItem(IITM_SPRINT_STORAGE_KEY, JSON.stringify(iitmSprintSeed));
-  } catch (e) { /* unreadable data or blocked storage: start from the seed */ }
+  } catch (e) { /* blocked storage: start from the seed */ }
   return iitmSprintSeed;
 }
-// Day-by-day sprint shown on the Planner page, 23 Dec 2026 to 10 Jan 2027.
-const IITM_PLANNER_STORAGE_KEY = "iitm_tracker_planner_v1";
-
-const iitmLinks = {
-  kaMatrices: ["Khan: linear algebra", "https://www.khanacademy.org/math/linear-algebra"],
-  kaSpaces: ["Khan: vector spaces", "https://www.khanacademy.org/math/linear-algebra/vectors-and-spaces"],
-  threeBlue: ["3Blue1Brown", "https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab"],
-  kaOrtho: ["Khan: orthogonality", "https://www.khanacademy.org/math/linear-algebra/alternate-bases"],
-  kaMulti: ["Khan: multivariable calculus", "https://www.khanacademy.org/math/multivariable-calculus"],
-  kaStats: ["Khan: statistics", "https://www.khanacademy.org/math/ap-statistics"],
-  statQuest: ["StatQuest", "https://www.youtube.com/@statquest"],
-  kaIntervals: ["Khan: confidence intervals", "https://www.khanacademy.org/math/statistics-probability/confidence-intervals-one-sample"],
-  kaTests: ["Khan: significance tests", "https://www.khanacademy.org/math/statistics-probability/significance-tests-one-sample"],
-  corey: ["Corey Schafer", "https://www.youtube.com/playlist?list=PL-osiE80TeTskrapNbzXhwoFUiLCjGgY7"],
-  cs50p: ["CS50P", "https://cs50.harvard.edu/python/"],
-  techTim: ["Tech With Tim", "https://www.youtube.com/@TechWithTim"],
-  unknown: ["Unknown IITians", "https://www.youtube.com/@unknowniitians"],
-  iitmYt: ["IIT Madras BS Degree Programme", "https://www.youtube.com/@IITMadrasBSDegreeProgramme"],
-  scholarHub: ["IITM Scholar Hub", "https://iitm-scholar-hub.pages.dev/"],
-  eduverse: ["EduVerse Notes", "https://eduverse.study/notes"],
-  pyCourse: ["BSCS1002 course page", "https://study.iitm.ac.in/ds/course_pages/BSCS1002.html"],
-};
-
-const MATHS_STEPS = ["20 min formula & theorem scan", "Week GA & PYQs on paper", "Clip only for failed subtopics, then error log"];
-const STATS_STEPS = ["Re-derive key assumptions & conditions", "Numericals & case-style MCQs", "Log every trap, update the formula card"];
-const CODE_STEPS = ["2 timed coding drills", "No AI or autocomplete"];
-const FILE_STEPS = ["File I/O, modules, NumPy/Pandas snippets", "Mixed Maths 2 / Stats 2 mock review"];
-const PYQ_STEPS = ["1 full timed PYQ", "Rebuild the 2-page formula sheet from memory", "Log every error"];
-
-const morning = (topic, also, links, steps = MATHS_STEPS) => ({ label: "Morning (08:30–11:30)", course: "Maths 2", topic, also, steps, links });
-const afternoon = (topic, also, links, steps = STATS_STEPS) => ({ label: "Afternoon (13:30–16:30)", course: "Stats 2", topic, also, steps, links });
-const evening = (course, topic, also, links, steps = CODE_STEPS) => ({ label: "Evening (17:30–20:00)", course, topic, also, steps, links });
-const night = (english) => ({ label: "Night (21:30–23:15)", course: "Error log + English 2", topic: "Light finish",
-  steps: ["45 min redoing only today's wrong questions", `30 min ${english}`] });
-// Exam timings come from the hall ticket, so exam days have no clock times.
-const examDay = (course, exam, before, tip) => [
-  { label: "Before the exam", course, topic: before, steps: ["No new topics"] },
-  { label: "Exam", course, topic: exam, steps: [...tip, "Check your hall ticket for the time and centre"] },
-  { label: "After the exam", course: "Rest", topic: "Nothing planned" },
-];
-
-const iitmDayPlan = [
-  { from: "2026-12-23", to: "2026-12-25", title: "W1–W4 foundations", slots: [
-    morning("Matrices, determinants & Gaussian elimination", "Vector spaces, basis, rank & nullity", ["kaMatrices", "threeBlue"]),
-    afternoon("Joint discrete/continuous RVs & expectation", "Distributions, variance, sampling basics", ["kaStats", "statQuest"]),
-    evening("Python", "Strings, lists & dicts", "Conditionals, loops, ranges, tuples", ["corey", "cs50p"]),
-    night("English 2 past paper or comprehension")] },
-  { from: "2026-12-26", to: "2026-12-28", title: "W5–W8 core", slots: [
-    morning("Vector spaces, basis, rank-nullity & Gram-Schmidt", "Linear maps, kernel/image, projections, rotations", ["kaSpaces", "threeBlue", "kaOrtho"]),
-    afternoon("Sampling & confidence intervals", "Estimators, hypothesis test mechanics", ["kaIntervals", "statQuest"]),
-    evening("Python", "Nested structures & OPPE 1-style bug fixes", "Comprehensions, dict/set transforms, input parsing", ["corey", "techTim"]),
-    night("English 2 past paper or comprehension")] },
-  { from: "2026-12-29", to: "2027-01-02", title: "W9–W10 + 2x/day OPPE 2 mocks",
-    notes: [{ from: "2027-01-01", to: "2027-01-02", text: "Taper option: 60–90 min of formulas and PYQs each for Maths 2 and Stats 2, and one light Python drill instead of two mocks." }],
-    slots: [
-      morning("Gradients & Hessian", "Multivariable optimisation", ["kaMulti"]),
-      afternoon("Bayesian estimation & hypothesis tests", "Regression, ANOVA, chi-square", ["kaIntervals", "kaTests"]),
-      evening("Python", "2 timed OPPE 2 mocks", "Empty inputs, sorting keys, output formatting", ["corey", "techTim"], ["Full timed runs", "No AI or autocomplete"]),
-      night("English 2 past paper or comprehension")] },
-  { from: "2027-01-03", to: "2027-01-03", title: "Python OPPE 2", exam: "OPPE 2",
-    slots: examDay("Python", "Python OPPE 2", "Light 30-min edge-case review only", []) },
-  { from: "2027-01-04", to: "2027-01-06", title: "W11–W12 + weak-week patch",
-    notes: [{ text: "Weak-week patch: go back over your 2 lowest-scoring weeks from before OPPE 2." }],
-    slots: [
-      morning("Extrema & review", "Finish multivariable calculus and Hessian", ["kaMulti"]),
-      afternoon("Hypothesis testing II & revision", "Remaining inference weeks", ["kaTests", "statQuest"]),
-      evening("Python / End Term", "File I/O & Pandas basics", "Modules, NumPy", ["techTim", "pyCourse"], FILE_STEPS),
-      night("English 2 drills")] },
-  { from: "2027-01-07", to: "2027-01-09", title: "Full timed PYQs + 2-page formula sheet", slots: [
-    morning("Full timed Maths 2 PYQ", "", ["unknown"], PYQ_STEPS),
-    afternoon("Full timed Stats 2 PYQ", "", ["unknown"], PYQ_STEPS),
-    evening("Python / End Term", "File I/O & Pandas basics", "Modules, NumPy", ["techTim", "pyCourse"], FILE_STEPS),
-    night("English 2 timed PYQs")] },
-  { from: "2027-01-10", to: "2027-01-10", title: "End Term", exam: "End Term",
-    slots: examDay("End Term", "End Term exams", "Calm 30-min formula scan only", ["High-confidence questions first, messy derivations last"]) },
-];
-
-const iitmStudyRules = [
-  "Try the graded assignment or PYQ first for 10 min, watch a clip at 1.5x–2x only where you're stuck, then solve against the clock.",
-  "Don't watch every default lecture at 1x.",
-  "Python drills go in VS Code or Codespaces with no AI and no autocomplete.",
-];
-
-const iitmSources = [
-  { course: "Maths 2", rows: [
-    ["W1–2", "Matrices, determinants, Gaussian elimination", ["kaMatrices"]],
-    ["W3–6", "Vector spaces, basis, rank-nullity, linear maps", ["kaSpaces", "threeBlue"]],
-    ["W7–8", "Inner products, orthogonality, Gram-Schmidt", ["kaOrtho"]],
-    ["W9–12", "Partial derivatives, gradients, Hessian, extrema", ["kaMulti"]]] },
-  { course: "Stats 2", rows: [
-    ["W1–5", "Joint RVs, covariance, expectation, limit theorems", ["kaStats", "statQuest"]],
-    ["W7–9", "Point and interval estimation, MLE, Bayesian", ["kaIntervals"]],
-    ["W10–12", "Hypothesis testing, p-values, error types, regression", ["kaTests"]]] },
-  { course: "Python", rows: [
-    ["Core", "Syntax, loops, strings, lists, dicts, sets", ["corey", "cs50p"]],
-    ["OPPE 2", "File I/O, exceptions, comprehensions, sorting keys", ["techTim"]],
-    ["Weeks", "Which topic falls in which week", ["pyCourse"]]] },
-  { course: "All subjects", rows: [
-    ["Revision", "Week-by-week and End Term fastrack revision", ["unknown"]],
-    ["Live", "Live doubt sessions and week summaries", ["iitmYt"]],
-    ["Notes", "Topic maps, PYQs and PDF notes", ["scholarHub", "eduverse"]]] },
-];
 // Same job as a React useSprintTracker hook, in plain JS because this app doesn't use React.
 // The caller re-renders after a change.
 
@@ -965,16 +997,26 @@ function useSprintTracker({ onSaveError = () => {} } = {}) {
       ),
     }));
 
+  const toggleDay = (date) =>
+    setState((prev) => ({
+      ...prev,
+      days: prev.days.map((d) =>
+        d.date === date ? { ...d, done: !d.done } : d
+      ),
+    }));
+
+  const togglePlanner = () => setState((prev) => ({ ...prev, plannerOpen: !prev.plannerOpen }));
+
   const resetToSeed = () => setState(() => iitmSprintSeed);
-  // For restoring a backup. Ignores anything that isn't a sprint plan.
-  const replaceState = (next) => { if (isSprintState(next)) setState(() => next); };
+  // For restoring a backup. Ignores anything that isn't this version of the sprint.
+  const replaceState = (next) => { if (isSprintState(next)) setState(() => withSavedProgress(next)); };
   // Picks up changes made in another tab.
   const reload = () => { state = hydrateTrackerState(); };
 
-  return { get state() { return state; }, toggleChecklistItem, toggleMilestone, resetToSeed, replaceState, reload };
+  return { get state() { return state; }, toggleChecklistItem, toggleMilestone, toggleDay, togglePlanner, resetToSeed, replaceState, reload };
 }
 // ── UI state (not saved) ──
-const U = { page: "Home", crsSel: null, notesSel: null, revSel: null, dpSel: null, dpSrc: false, ttMonth: null, ttWeek: null, ttTab: "mine", assume: {}, cgTarget: null, sim: {} };
+const U = { page: "Home", crsSel: null, notesSel: null, revSel: null, dpSel: null, dpRes: false, ttMonth: null, ttWeek: null, ttTab: "mine", assume: {}, cgTarget: null, sim: {} };
 const PAGES = ["Home", "Courses", "Tasks", "Notes", "Planner", "Timelines", "Study", "CGPA", "Criteria", "Degree"];
 const PAGE_IC = { Home: "home", Courses: "book", Tasks: "task", Notes: "note", Planner: "cal", Timelines: "flag", Study: "timer", CGPA: "calc", Criteria: "rules", Degree: "cap" };
 
@@ -1473,12 +1515,11 @@ function pageDegree() {
 const sprint = useSprintTracker({ onSaveError: () => toast("Couldn't save: browser storage is full or blocked") });
 const pctDone = (list, key) => list.length ? Math.round(list.filter(x => x[key]).length / list.length * 100) : 0;
 // "Python OPPE 2" → t2_py, so sprint items share their subject's colour.
-const sprintCol = name => col(Object.keys(SHORT).find(id => name.includes(SHORT[id].split(" ")[0])));
+const sprintCol = name => { const id = Object.keys(SHORT).find(k => name.includes(SHORT[k].split(" ")[0])); return id ? col(id) : "var(--muted)"; };
 const progressBar = (label, p) => `<div class="bar" role="progressbar" aria-label="${esc(label)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p}"><span style="width:${p}%"></span></div>`;
 
 function sprintBlocks() {
-  // Read from the seed, not the saved copy, so timetable changes reach people who already have progress saved.
-  const blocks = iitmSprintSeed.dailyBlocks.map(b => `<div class="tile2 sp-block" style="--c:${sprintCol(b.course)}">
+  const blocks = sprint.state.dailyBlocks.map(b => `<div class="tile2 sp-block" style="--c:${sprintCol(b.course)}">
     <div class="kpi-l">${esc(b.label)}</div><div class="sp-course">${esc(b.course)}</div><div class="muted">${esc(b.focus)}</div></div>`).join("");
   return `<div class="sp-head"><div class="sec2">Daily sprint blocks</div><button class="btn sm" data-act="go" data-v="Timelines">See timelines ${ic("right")}</button></div>
     <div class="grid g4">${blocks}</div>`;
@@ -1506,55 +1547,34 @@ function pageTimelines() {
     <div class="card">${summary("Sprint checklist", checklist, "checked", cp)}${groups}</div></div>`;
 }
 // ═════════════ Day-by-day sprint (top of Planner) ═════════════
-const DP_FIRST = toD(iitmDayPlan[0].from), DP_LAST = toD(iitmDayPlan[iitmDayPlan.length - 1].to);
-const DP_DAYS = Array.from({ length: diffD(DP_LAST, DP_FIRST) + 1 }, (_, i) => iso(addD(DP_FIRST, i)));
-const dpPhase = day => iitmDayPlan.find(p => day >= p.from && day <= p.to);
+const DP_DAYS = iitmSprintSeed.days.map(d => d.date);
+const DP_FIRST = toD(DP_DAYS[0]), DP_LAST = toD(DP_DAYS[DP_DAYS.length - 1]);
 // Today, or the nearest sprint day when today is outside the sprint.
 const dpToday = () => TODAY < DP_FIRST ? DP_DAYS[0] : (TODAY > DP_LAST ? DP_DAYS[DP_DAYS.length - 1] : TODAY_S);
 
-const dpLinks = keys => (keys || []).map(k => `<a class="dp-link" href="${esc(iitmLinks[k][1])}" target="_blank" rel="noopener">${esc(iitmLinks[k][0])}</a>`).join("");
-
-let dayPlan;
-function setDayPlan(d) {
-  const done = d && d.done && typeof d.done === "object" ? d.done : {};
-  dayPlan = { done: Object.fromEntries(DP_DAYS.filter(k => done[k] === true).map(k => [k, true])), open: !d || d.open !== false };
-}
-function loadDayPlan() {
-  try { setDayPlan(JSON.parse(localStorage.getItem(IITM_PLANNER_STORAGE_KEY))); } catch (e) { setDayPlan(null); }
-}
-function saveDayPlan() {
-  try { localStorage.setItem(IITM_PLANNER_STORAGE_KEY, JSON.stringify(dayPlan)); }
-  catch (e) { toast("Couldn't save: browser storage is full or blocked"); }
-}
-loadDayPlan();
-
 function dayPlanner() {
   if (!U.dpSel) U.dpSel = dpToday();
-  const sel = U.dpSel, phase = dpPhase(sel), nDone = Object.keys(dayPlan.done).length;
-  let h = `<div class="sp-head dp-top"><button class="dp-toggle" data-act="dpToggle" aria-expanded="${dayPlan.open}">${ic(dayPlan.open ? "chevDown" : "right")}<span class="sec2">Day-by-day sprint</span><span class="muted">${nDone} of ${DP_DAYS.length} days done</span></button>
-    ${dayPlan.open ? `<button class="btn sm" data-act="dpToday">Jump to today</button>` : ""}</div>`;
-  if (!dayPlan.open) return h;
-  const days = DP_DAYS.map(k => {
-    const d = toD(k), { exam } = dpPhase(k), done = dayPlan.done[k];
-    const cls = ["dp-day", exam && "exam", done && "done", k === TODAY_S && "today", k === sel && "on"].filter(Boolean).join(" ");
-    return `<button class="${cls}" data-act="dpDay" data-v="${k}" aria-pressed="${k === sel}" aria-label="${fADM(d)}${exam ? ", " + exam : ""}${done ? ", done" : ""}"><small>${WD[wday(d)]}</small><b>${d.getDate()}</b><small>${exam || (done ? "✓" : MON[d.getMonth()])}</small></button>`;
+  const { days, plannerOpen: open } = sprint.state, day = days.find(d => d.date === U.dpSel);
+  let h = `<div class="sp-head dp-top"><button class="dp-toggle" data-act="dpToggle" aria-expanded="${open}">${ic(open ? "chevDown" : "right")}<span class="sec2">Day-by-day sprint</span><span class="muted">${days.filter(d => d.done).length} of ${days.length} days done</span></button>
+    ${open ? `<button class="btn sm" data-act="dpToday">Jump to today</button>` : ""}</div>`;
+  if (!open) return h;
+  const pillsH = days.map(({ date, exam, done }) => {
+    const d = toD(date), on = date === day.date;
+    const cls = ["dp-day", exam && "exam", done && "done", date === TODAY_S && "today", on && "on"].filter(Boolean).join(" ");
+    return `<button class="${cls}" data-act="dpDay" data-v="${date}" aria-pressed="${on}" aria-label="${fADM(d)}${exam ? ", " + exam : ""}${done ? ", done" : ""}"><small>${WD[wday(d)]}</small><b>${d.getDate()}</b><small>${exam || (done ? "✓" : MON[d.getMonth()])}</small></button>`;
   }).join("");
-  const slots = phase.slots.map(s => `<div class="tile2 sp-block dp-slot" style="--c:${phase.exam ? "var(--acc)" : sprintCol(s.course)}">
-    <div class="kpi-l">${esc(s.label)}</div><div class="sp-course">${esc(s.course)}</div><div class="dp-topic">${esc(s.topic)}</div>
-    ${s.also ? `<div class="muted">Also: ${esc(s.also)}</div>` : ""}${s.steps ? `<ul class="dp-steps">${s.steps.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
-    ${s.links ? `<div class="dp-links">${dpLinks(s.links)}</div>` : ""}</div>`).join("");
-  const notes = (phase.notes || []).filter(n => !n.from || (sel >= n.from && sel <= n.to)).map(n => `<div class="muted dp-note">${esc(n.text)}</div>`).join("");
-  return h + `<div class="dp-days">${days}</div>
-    <div class="sp-head dp-sel"><div><b>${fADM(toD(sel))}</b> <span class="muted">· ${esc(phase.title)}</span></div>
-      <label class="dp-done"><input type="checkbox" data-chg="dpDone" data-d="${sel}"${dayPlan.done[sel] ? " checked" : ""}>Day done</label></div>
-    <div class="grid ${phase.exam ? "g3" : "g4"}">${slots}</div>${notes}${dpSources()}`;
+  const slots = day.slots.map(s => `<div class="tile2 sp-block" style="--c:${day.exam ? "var(--acc)" : sprintCol(s.title)}">
+    <div class="kpi-l">${esc(s.label)}</div><div class="sp-course">${esc(s.title)}</div><div class="muted">${esc(s.topic)}</div>${s.verify ? `<div class="dp-verify">${chip(`${esc(s.verify)}: Verify portal syllabus`, "warn")}</div>` : ""}</div>`).join("");
+  return h + `<div class="dp-days">${pillsH}</div>
+    <div class="sp-head dp-sel"><div><b>${fADM(toD(day.date))}</b> <span class="muted">· ${esc(day.title)}</span></div>
+      <label class="dp-done"><input type="checkbox" data-chg="dpDone" data-d="${day.date}"${day.done ? " checked" : ""}>Day done</label></div>
+    <div class="grid ${day.slots.length > 3 ? "g4" : "g3"}">${slots}</div>${dpResources()}`;
 }
-function dpSources() {
-  const head = `<button class="dp-toggle dp-src-t" data-act="dpSources" aria-expanded="${!!U.dpSrc}">${ic(U.dpSrc ? "chevDown" : "right")}<b>Study rules and video links by topic</b></button>`;
-  if (!U.dpSrc) return head;
-  const groups = iitmSources.map(g => `<div><h4>${esc(g.course)}</h4>${g.rows.map(([wk, topic, keys]) =>
-    `<div class="dp-row"><b>${esc(wk)}</b><div>${esc(topic)}<div class="dp-links">${dpLinks(keys)}</div></div></div>`).join("")}</div>`).join("");
-  return head + `<div class="card"><ul class="dp-steps dp-rules">${iitmStudyRules.map(r => `<li>${esc(r)}</li>`).join("")}</ul><div class="grid g2">${groups}</div></div>`;
+function dpResources() {
+  const head = `<button class="dp-toggle dp-res-t" data-act="dpResources" aria-expanded="${U.dpRes}">${ic(U.dpRes ? "chevDown" : "right")}<b>Resources</b></button>`;
+  if (!U.dpRes) return head;
+  return head + `<div class="card grid g3">${sprint.state.resources.map(r => `<div><h4>${esc(r.course)}</h4>${r.links.map(([name, url]) =>
+    `<a class="dp-link" href="${esc(url)}" target="_blank" rel="noopener">${esc(name)}</a>`).join("")}</div>`).join("")}</div>`;
 }
 // ═════════════ Render ═════════════
 const RENDER = { Home: pageHome, Courses: pageCourses, Tasks: pageTasks, Notes: pageNotes, Planner: pagePlanner, Timelines: pageTimelines, Study: pageStudy, CGPA: pageCgpa, Criteria: pageCriteria, Degree: pageDegree };
@@ -1634,7 +1654,7 @@ const ACT = {
   backup: () => {
     const full = {
       courses: S.courses, reminders: S.reminders, notes: S.notes, study_log: S.study_log, study_timer: S.study_timer, study_plan: S.study_plan,
-      settings: S.settings, term_dates: S.timeline, tasks: S.tasks, my_links: S.my_links, timetable: S.timetable, mock_tests: S.mocks, sprint: sprint.state, day_plan: dayPlan,
+      settings: S.settings, term_dates: S.timeline, tasks: S.tasks, my_links: S.my_links, timetable: S.timetable, mock_tests: S.mocks, sprint: sprint.state,
     };
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([JSON.stringify(full, null, 2)], { type: "application/json" }));
@@ -1644,13 +1664,13 @@ const ACT = {
   pickFolder: () => document.getElementById("pick_dir").click(),
   pickFiles: () => document.getElementById("pick_files").click(),
   dpDay: el => { U.dpSel = el.dataset.v; render(); },
-  dpToggle: () => { dayPlan.open = !dayPlan.open; saveDayPlan(); render(); },
-  dpSources: () => { U.dpSrc = !U.dpSrc; render(); },
+  dpToggle: () => { sprint.togglePlanner(); render(); },
+  dpResources: () => { U.dpRes = !U.dpRes; render(); },
   dpToday: () => {
     U.dpSel = dpToday(); render();
     if (U.dpSel !== TODAY_S) toast(TODAY < DP_FIRST ? `The sprint starts on ${fDM(DP_FIRST)}` : `The sprint ended on ${fDM(DP_LAST)}`);
   },
-  askResetSprint: () => openDlg("Reset the sprint plan?", `<p class="muted">This unticks every timeline and checklist item and puts the original plan back. Your marks, notes and everything else stay as they are.</p>
+  askResetSprint: () => openDlg("Reset the sprint plan?", `<p class="muted">This unticks every timeline, checklist item and Planner day, and puts the original plan back. Your marks, notes and everything else stay as they are.</p>
     <button class="btn pri w" data-act="resetSprint" type="button">Reset to seed</button>`),
   resetSprint: () => { sprint.resetToSeed(); document.getElementById("dlg").close(); render(); toast("Sprint plan reset"); },
   quickTask: () => openDlg("Add a task", addTaskForm()),
@@ -1661,7 +1681,7 @@ const ACT = {
 // ═════════════ Change / input handlers ═════════════
 const CHG = {
   taskDone: el => { S.tasks[Number(el.dataset.i)].done = el.checked; commit(); },
-  dpDone: el => { if (el.checked) dayPlan.done[el.dataset.d] = true; else delete dayPlan.done[el.dataset.d]; saveDayPlan(); render(); },
+  dpDone: el => { sprint.toggleDay(el.dataset.d); render(); },
   sprintMilestone: el => { sprint.toggleMilestone(el.dataset.id); render(); },
   sprintItem: el => { sprint.toggleChecklistItem(el.dataset.id); render(); },
   eve: el => { S.study_plan.eve = S.study_plan.eve || {}; const s = S.study_plan.eve[el.dataset.d] = S.study_plan.eve[el.dataset.d] || {}; s[el.dataset.k] = el.checked; save(); },
@@ -1782,7 +1802,7 @@ async function importFiles(list) {
   }
   if (!n) { toast("No tracker files found there. Pick the data folder or a backup file."); return; }
   if (data.sprint) { sprint.replaceState(data.sprint); delete data.sprint; }
-  if (data.day_plan) { setDayPlan(data.day_plan); saveDayPlan(); delete data.day_plan; }
+  delete data.day_plan; // from backups made before the sprint and its days shared one key
   const hadClear = data.settings && data.settings.cleared_asg_et;
   S = normalise({ ...data, settings: { ...(data.settings || {}), name: (data.settings || {}).name || S.settings.name } });
   S.settings.hide_import_hint = true; delete S.settings.fresh;
@@ -1798,7 +1818,7 @@ document.addEventListener("click", e => {
 document.addEventListener("change", e => { const el = e.target.closest("[data-chg]"); if (el && CHG[el.dataset.chg]) CHG[el.dataset.chg](el, e); });
 document.addEventListener("input", e => { const el = e.target.closest("[data-inp]"); if (el && INP[el.dataset.inp]) INP[el.dataset.inp](el, e); });
 document.addEventListener("submit", e => { const f = e.target.closest("[data-form]"); if (f && FORMS[f.dataset.form]) { e.preventDefault(); FORMS[f.dataset.form](f, e); } });
-window.addEventListener("storage", e => { if (e.key === STORE_KEY) { load(); render(); } else if (e.key === IITM_SPRINT_STORAGE_KEY) { sprint.reload(); render(); } else if (e.key === IITM_PLANNER_STORAGE_KEY) { loadDayPlan(); render(); } });
+window.addEventListener("storage", e => { if (e.key === STORE_KEY) { load(); render(); } else if (e.key === IITM_SPRINT_STORAGE_KEY) { sprint.reload(); render(); } });
 window.addEventListener("hashchange", () => { const p = PAGES.find(x => x.toLowerCase() === location.hash.slice(1)); if (p && p !== U.page) { U.page = p; render(false); } });
 
 load();

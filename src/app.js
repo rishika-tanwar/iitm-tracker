@@ -76,7 +76,7 @@ const ACT = {
   backup: () => {
     const full = {
       courses: S.courses, reminders: S.reminders, notes: S.notes, study_log: S.study_log, study_timer: S.study_timer, study_plan: S.study_plan,
-      settings: S.settings, term_dates: S.timeline, tasks: S.tasks, my_links: S.my_links, timetable: S.timetable, mock_tests: S.mocks, sprint: sprint.state, day_plan: dayPlan,
+      settings: S.settings, term_dates: S.timeline, tasks: S.tasks, my_links: S.my_links, timetable: S.timetable, mock_tests: S.mocks, sprint: sprint.state,
     };
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([JSON.stringify(full, null, 2)], { type: "application/json" }));
@@ -86,13 +86,13 @@ const ACT = {
   pickFolder: () => document.getElementById("pick_dir").click(),
   pickFiles: () => document.getElementById("pick_files").click(),
   dpDay: el => { U.dpSel = el.dataset.v; render(); },
-  dpToggle: () => { dayPlan.open = !dayPlan.open; saveDayPlan(); render(); },
-  dpSources: () => { U.dpSrc = !U.dpSrc; render(); },
+  dpToggle: () => { sprint.togglePlanner(); render(); },
+  dpResources: () => { U.dpRes = !U.dpRes; render(); },
   dpToday: () => {
     U.dpSel = dpToday(); render();
     if (U.dpSel !== TODAY_S) toast(TODAY < DP_FIRST ? `The sprint starts on ${fDM(DP_FIRST)}` : `The sprint ended on ${fDM(DP_LAST)}`);
   },
-  askResetSprint: () => openDlg("Reset the sprint plan?", `<p class="muted">This unticks every timeline and checklist item and puts the original plan back. Your marks, notes and everything else stay as they are.</p>
+  askResetSprint: () => openDlg("Reset the sprint plan?", `<p class="muted">This unticks every timeline, checklist item and Planner day, and puts the original plan back. Your marks, notes and everything else stay as they are.</p>
     <button class="btn pri w" data-act="resetSprint" type="button">Reset to seed</button>`),
   resetSprint: () => { sprint.resetToSeed(); document.getElementById("dlg").close(); render(); toast("Sprint plan reset"); },
   quickTask: () => openDlg("Add a task", addTaskForm()),
@@ -103,7 +103,7 @@ const ACT = {
 // ═════════════ Change / input handlers ═════════════
 const CHG = {
   taskDone: el => { S.tasks[Number(el.dataset.i)].done = el.checked; commit(); },
-  dpDone: el => { if (el.checked) dayPlan.done[el.dataset.d] = true; else delete dayPlan.done[el.dataset.d]; saveDayPlan(); render(); },
+  dpDone: el => { sprint.toggleDay(el.dataset.d); render(); },
   sprintMilestone: el => { sprint.toggleMilestone(el.dataset.id); render(); },
   sprintItem: el => { sprint.toggleChecklistItem(el.dataset.id); render(); },
   eve: el => { S.study_plan.eve = S.study_plan.eve || {}; const s = S.study_plan.eve[el.dataset.d] = S.study_plan.eve[el.dataset.d] || {}; s[el.dataset.k] = el.checked; save(); },
@@ -224,7 +224,7 @@ async function importFiles(list) {
   }
   if (!n) { toast("No tracker files found there. Pick the data folder or a backup file."); return; }
   if (data.sprint) { sprint.replaceState(data.sprint); delete data.sprint; }
-  if (data.day_plan) { setDayPlan(data.day_plan); saveDayPlan(); delete data.day_plan; }
+  delete data.day_plan; // from backups made before the sprint and its days shared one key
   const hadClear = data.settings && data.settings.cleared_asg_et;
   S = normalise({ ...data, settings: { ...(data.settings || {}), name: (data.settings || {}).name || S.settings.name } });
   S.settings.hide_import_hint = true; delete S.settings.fresh;
@@ -240,7 +240,7 @@ document.addEventListener("click", e => {
 document.addEventListener("change", e => { const el = e.target.closest("[data-chg]"); if (el && CHG[el.dataset.chg]) CHG[el.dataset.chg](el, e); });
 document.addEventListener("input", e => { const el = e.target.closest("[data-inp]"); if (el && INP[el.dataset.inp]) INP[el.dataset.inp](el, e); });
 document.addEventListener("submit", e => { const f = e.target.closest("[data-form]"); if (f && FORMS[f.dataset.form]) { e.preventDefault(); FORMS[f.dataset.form](f, e); } });
-window.addEventListener("storage", e => { if (e.key === STORE_KEY) { load(); render(); } else if (e.key === IITM_SPRINT_STORAGE_KEY) { sprint.reload(); render(); } else if (e.key === IITM_PLANNER_STORAGE_KEY) { loadDayPlan(); render(); } });
+window.addEventListener("storage", e => { if (e.key === STORE_KEY) { load(); render(); } else if (e.key === IITM_SPRINT_STORAGE_KEY) { sprint.reload(); render(); } });
 window.addEventListener("hashchange", () => { const p = PAGES.find(x => x.toLowerCase() === location.hash.slice(1)); if (p && p !== U.page) { U.page = p; render(false); } });
 
 load();

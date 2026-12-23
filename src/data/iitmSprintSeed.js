@@ -1,52 +1,194 @@
-// Exam sprint plan: the starting data, kept in this browser under its own key.
-export const IITM_SPRINT_STORAGE_KEY = "iitm_tracker_sprint_v1";
+// Exam sprint plan, 23 Dec 2026 (afternoon) to 10 Jan 2027, kept in this browser under its own key.
+export const IITM_SPRINT_STORAGE_KEY = "iitm_tracker_sprint_v2";
+
+const TIMES = {
+  morning: "Morning (08:30–11:30)",
+  afternoon: "Afternoon (13:30–16:30)",
+  evening: "Evening (17:30–20:00)",
+  night: "Night (21:30–23:15)",
+};
+// verify: weeks whose topics still need checking against the portal syllabus.
+const slot = (time, title, topic, verify = "") => ({ label: TIMES[time] || time, title, topic, verify });
+const errorRedo = () => slot("night", "Error log + cross-check", "Redo wrong questions + 30-min weak-topic drill");
+const day = (date, title, slots, exam = "") => ({ date, title, slots, exam, done: false });
+
+const taper = (date, last) => day(date, "OPPE 2 taper + End Term hold", [
+  slot("morning", "Maths 2 PYQs", "90–120 min today, shared with Stats 2"),
+  slot("afternoon", "Stats 2 PYQs", "90–120 min today, shared with Maths 2"),
+  ...last,
+]);
+const alternatePyqs = (date) => day(date, "Alternate full timed PYQs", [
+  slot("morning", "Maths 2 · full timed PYQ", "On paper, then error log"),
+  slot("afternoon", "Stats 2 · full timed PYQ", "On paper, then formula card"),
+  slot("evening", "Python", "File I/O, Pandas & W12 patch", "W12"),
+  slot("night", "Repeat mistakes", "Past errors & test-selection rules"),
+]);
 
 export const iitmSprintSeed = {
+  version: 2,
   targetCgpaBand: "8.5+",
   examWindow: {
     oppe2Date: "2027-01-03",
     endTermDate: "2027-01-10",
   },
+  plannerOpen: true,
   dailyBlocks: [
-    { id: "morning", label: "Morning (08:30–11:30)", course: "Maths 2", focus: "Khan/3B1B concept clip + GA/PYQ + error log" },
-    { id: "afternoon", label: "Afternoon (13:30–16:30)", course: "Stats 2", focus: "Khan/StatQuest clarity + inference/tests + formula card" },
-    { id: "evening", label: "Evening (17:30–20:00)", course: "Python OPPE 2 → End Term", focus: "No-autocomplete drills pre-Jan 3; file I/O & Pandas post-Jan 3" },
-    { id: "night", label: "Night (21:30–23:15)", course: "Error log + English 2", focus: "Redo only today's wrong questions + 30 min English 2" },
+    { id: "morning", label: TIMES.morning, course: "Maths 2", focus: "20-min clip → paper PYQs/GAs → error log" },
+    { id: "afternoon", label: TIMES.afternoon, course: "Stats 2", focus: "20-min clip → distributions/tests/MCQs → formula card" },
+    { id: "evening", label: TIMES.evening, course: "Python", focus: "Pre-Jan 3: 2 timed no-AI drills/mocks. Post-Jan 3: file I/O, Pandas & W12 patch" },
+    { id: "night", label: TIMES.night, course: "Error log + cross-check", focus: "Redo wrong questions + 30-min weak-topic drill" },
   ],
   timelines: [
-    { id: "m1", range: "2026-12-23..2026-12-25", title: "W1–W4 Foundations + OPPE Drills", done: false },
-    { id: "m2", range: "2026-12-26..2026-12-28", title: "W5–W8 Core + Bug-Fix Drills", done: false },
-    { id: "m3", range: "2026-12-29..2027-01-02", title: "W9–W10 + 2x/day OPPE 2 Mocks", done: false },
+    { id: "m1", range: "2026-12-23..2026-12-25", title: "W1–W6 Foundations + Python W1–W8", done: false },
+    { id: "m2", range: "2026-12-26..2026-12-28", title: "W7–W10 Core + Python W9–W10 & OPPE Drills", done: false },
+    { id: "m3", range: "2026-12-29..2027-01-02", title: "W11–W12 + OPPE 2 Mocks & Taper", done: false },
     { id: "m4", range: "2027-01-03", title: "Python OPPE 2 Exam", done: false },
-    { id: "m5", range: "2027-01-04..2027-01-09", title: "W11–W12 + Full End Term PYQs", done: false },
+    { id: "m5", range: "2027-01-04..2027-01-09", title: "Weak Drills + Full End Term PYQs", done: false },
     { id: "m6", range: "2027-01-10", title: "End Term Examinations", done: false },
   ],
-  resources: {
-    maths2: "https://www.khanacademy.org/math/linear-algebra",
-    stats2: "https://www.khanacademy.org/math/ap-statistics",
-    python: "https://www.youtube.com/playlist?list=PL-osiE80TeTskrapNbzXhwoFUiLCjGgY7",
-  },
   checklist: [
-    { id: "1", course: "Maths 2", label: "Clear W1-W4 matrices, Gaussian elimination & Khan clips", checked: false },
-    { id: "2", course: "Maths 2", label: "Clear W5-W8 vector spaces, rank-nullity & Gram-Schmidt", checked: false },
-    { id: "3", course: "Maths 2", label: "Clear W9-W12 multivariable calculus & 2 full PYQs", checked: false },
-    { id: "4", course: "Stats 2", label: "Clear W1-W5 joint RVs, expectation & limit theorems", checked: false },
-    { id: "5", course: "Stats 2", label: "Clear W7-W9 estimation & Bayesian inference", checked: false },
-    { id: "6", course: "Stats 2", label: "Clear W10-W12 hypothesis testing & decision table", checked: false },
-    { id: "7", course: "Python OPPE 2", label: "Complete 10 no-autocomplete dict/list/string coding drills", checked: false },
-    { id: "8", course: "Python OPPE 2", label: "Finish 4 timed mock OPPE 2 runs before Jan 3", checked: false },
-    { id: "9", course: "End Term & English", label: "Cover post-OPPE file I/O, Pandas basics & English 2 PYQs", checked: false },
+    { id: "1", course: "Maths 2", label: "Clear W1–W4 matrices, Gaussian elimination & vector spaces", checked: false },
+    { id: "2", course: "Maths 2", label: "Clear W5–W8 linear maps, orthogonality & Gram-Schmidt", checked: false },
+    { id: "3", course: "Maths 2", label: "Clear W9–W12 gradients, Hessian & local extrema", checked: false },
+    { id: "4", course: "Stats 2", label: "Clear W1–W4 joint PMFs, expectation & CDF/PDF", checked: false },
+    { id: "5", course: "Stats 2", label: "Clear W5–W8 joint densities, MGFs & CLT", checked: false },
+    { id: "6", course: "Stats 2", label: "Clear W9–W12 estimation, Bayesian & hypothesis tests", checked: false },
+    { id: "7", course: "Python OPPE 2", label: "Clear W1–W10 topics", checked: false },
+    { id: "8", course: "Python OPPE 2", label: "Finish the timed no-AI mocks before Jan 3", checked: false },
+    { id: "9", course: "End Term", label: "Cover Python W11 & check W12 on the portal", checked: false },
+    { id: "10", course: "End Term", label: "Finish full timed Maths 2 & Stats 2 PYQs", checked: false },
+    { id: "11", course: "End Term", label: "Rewrite the 2-page formula sheet", checked: false },
+  ],
+  days: [
+    day("2026-12-23", "Afternoon kickoff", [
+      slot("afternoon", "Stats 2 · W1–W2", "Joint/marginal/conditional PMFs, independence, sum/min/max"),
+      slot("evening", "Python · W1–W3", "Strings, slicing, if/elif/else, for/while loops"),
+      slot("night", "Maths 2 · W1–W2", "Vectors, matrices, determinants, Cramer's rule, Gaussian elimination"),
+    ]),
+    day("2026-12-24", "W3–W4", [
+      slot("morning", "Maths 2 · W3–W4", "Vector spaces, independence, basis, rank/dimension"),
+      slot("afternoon", "Stats 2 · W3–W4", "Expectation, variance, covariance, CDF/PDF"),
+      slot("evening", "Python · W4–W5", "Lists/sets/tuples, comprehensions, dicts, lambda/zip/map/filter"),
+      errorRedo(),
+    ]),
+    day("2026-12-25", "W5–W6", [
+      slot("morning", "Maths 2 · W5–W6", "Null space/nullity, linear maps, ordered bases, kernel/image"),
+      slot("afternoon", "Stats 2 · W5–W6", "Continuous functions/expectations, jointly continuous RVs, conditional density"),
+      slot("evening", "Python · W6–W7 patch + W8", "File handling, Caesar cipher, error handling", "W6–W7"),
+      errorRedo(),
+    ]),
+    day("2026-12-26", "W7–W8", [
+      slot("morning", "Maths 2 · W7–W8", "Similarity, inner products, orthogonality, projections, Gram-Schmidt"),
+      slot("afternoon", "Stats 2 · W7–W8", "i.i.d. samples, sums of RVs, MGFs, CLT"),
+      slot("evening", "Python · W9", "Recursion, recursive sorting, binary search"),
+      slot("night", "PYQ sweep", "W1–W8 questions"),
+    ]),
+    day("2026-12-27", "W9", [
+      slot("morning", "Maths 2 · W9", "Multivariable limits/continuity, partial/directional derivatives, gradient"),
+      slot("afternoon", "Stats 2 · W9", "Parameter estimation, bias/variance/risk, MME, MLE"),
+      slot("evening", "Python · W10", "Exceptions, classes/objects, inheritance"),
+      slot("night", "Python mock", "1 timed run, no AI"),
+    ]),
+    day("2026-12-28", "W10", [
+      slot("morning", "Maths 2 · W10", "Steepest ascent/descent, tangent hyperplanes, critical points"),
+      slot("afternoon", "Stats 2 · W10", "Bayesian estimation, priors, model estimation"),
+      slot("evening", "Python · OPPE 2 drill", "Dict/list nesting, parsing, edge cases"),
+      slot("night", "Maths 2 error sheet", "Go back over your logged mistakes"),
+    ]),
+    day("2026-12-29", "W11–W12 + mocks", [
+      slot("morning", "Maths 2 · W11–W12", "Hessian matrix, local extrema f(x,y) & f(x,y,z), differentiability"),
+      slot("afternoon", "Stats 2 · W11", "Hypothesis testing, size/power, p-values, z-test"),
+      slot("evening", "Python · 2 OPPE mocks", "Both timed, no AI"),
+      slot("night", "Stats 2 formula card", "Bring it up to date"),
+    ]),
+    day("2026-12-30", "PYQs + mocks", [
+      slot("morning", "Maths 2 · W1–W6 PYQs", "On paper, then error log"),
+      slot("afternoon", "Stats 2 · W12", "t-test, chi-squared test for variance, two-sample z/F tests"),
+      slot("evening", "Python · 2 OPPE mocks", "Both timed, no AI"),
+      slot("night", "OPPE bug log", "Go over the bugs from your mocks"),
+    ]),
+    taper("2026-12-31", [slot("evening", "Python · 1 mock", "Timed, no AI"), errorRedo()]),
+    taper("2027-01-01", [slot("evening", "Python · 1 mock", "Timed, no AI"), errorRedo()]),
+    taper("2027-01-02", [slot("evening", "Python · light review", "45 min only")]),
+    // Exam timings come from the hall ticket, so exam days have no clock times.
+    day("2027-01-03", "Python OPPE 2", [
+      slot("Before the exam", "Quick scan", "30 min only"),
+      slot("Exam", "Python OPPE 2", "Check your hall ticket for the time"),
+      slot("After the exam", "Maths 2 review", "90 min on Hessian & extrema"),
+    ], "OPPE 2"),
+    day("2027-01-04", "Weak-topic drills", [
+      slot("morning", "Maths 2 · W7–W12", "Weak-topic drills"),
+      slot("afternoon", "Stats 2 · W7–W12", "Weak-topic drills"),
+      slot("evening", "Python · W11 + W12 check", "NumPy, Pandas, Matplotlib", "W12"),
+      errorRedo(),
+    ]),
+    day("2027-01-05", "Full End Term PYQs", [
+      slot("morning", "Maths 2 · End Term PYQ", "Full paper, timed"),
+      slot("afternoon", "Stats 2 · End Term PYQ", "Full paper, timed"),
+      slot("evening", "Python · W8–W11", "Output tracing"),
+      slot("night", "Formula sheet", "Rewrite the 2-page sheet"),
+    ]),
+    alternatePyqs("2027-01-06"),
+    alternatePyqs("2027-01-07"),
+    alternatePyqs("2027-01-08"),
+    day("2027-01-09", "Light day", [
+      slot("Light session", "Formula & theorem scan", "2 hours"),
+      slot("Get ready", "ID & admit card check", "Pack them for tomorrow"),
+    ]),
+    day("2027-01-10", "End Term", [
+      slot("Before the exam", "Quick scan", "30 min only"),
+      slot("Exam", "End Term examinations", "Check your hall ticket for the time"),
+    ], "End Term"),
+  ],
+  resources: [
+    { course: "Maths 2", links: [
+      ["Khan Academy: linear algebra", "https://www.khanacademy.org/math/linear-algebra"],
+      ["Khan Academy: multivariable calculus", "https://www.khanacademy.org/math/multivariable-calculus"],
+      ["3Blue1Brown: Essence of Linear Algebra", "https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab"]] },
+    { course: "Stats 2", links: [
+      ["Khan Academy: statistics", "https://www.khanacademy.org/math/ap-statistics"],
+      ["Khan Academy: confidence intervals", "https://www.khanacademy.org/math/statistics-probability/confidence-intervals-one-sample"],
+      ["Khan Academy: significance tests", "https://www.khanacademy.org/math/statistics-probability/significance-tests-one-sample"],
+      ["StatQuest", "https://www.youtube.com/@statquest"]] },
+    { course: "Python", links: [
+      ["Corey Schafer: Python tutorials", "https://www.youtube.com/playlist?list=PL-osiE80TeTskrapNbzXhwoFUiLCjGgY7"],
+      ["CS50P", "https://cs50.harvard.edu/python/"]] },
   ],
 };
 
 export const isSprintState = (s) =>
-  !!s && ["dailyBlocks", "timelines", "checklist"].every((k) => Array.isArray(s[k]));
+  !!s && s.version === iitmSprintSeed.version && ["timelines", "checklist", "days"].every((k) => Array.isArray(s[k]));
+
+// The plan always comes from the seed; only ticks and the open/closed state come from saved data.
+export function withSavedProgress(saved) {
+  const keep = (list, old, id, flag) => {
+    const on = new Set(old.filter((x) => x && x[flag] === true).map((x) => x[id]));
+    return list.map((x) => ({ ...x, [flag]: on.has(x[id]) }));
+  };
+  return {
+    ...iitmSprintSeed,
+    plannerOpen: saved.plannerOpen !== false,
+    timelines: keep(iitmSprintSeed.timelines, saved.timelines, "id", "done"),
+    checklist: keep(iitmSprintSeed.checklist, saved.checklist, "id", "checked"),
+    days: keep(iitmSprintSeed.days, saved.days, "date", "done"),
+  };
+}
+
+// Earlier sprint versions (iitm_tracker_sprint_v1, iitm_tracker_planner_v1). Marks and notes use a different key.
+function clearLegacySprintKeys() {
+  Object.keys(localStorage)
+    .filter((k) => /^iitm_tracker_(sprint|planner)_/.test(k) && k !== IITM_SPRINT_STORAGE_KEY)
+    .forEach((k) => localStorage.removeItem(k));
+}
 
 export function hydrateTrackerState() {
   try {
-    const existing = JSON.parse(localStorage.getItem(IITM_SPRINT_STORAGE_KEY));
-    if (isSprintState(existing)) return existing;
+    clearLegacySprintKeys();
+    const raw = localStorage.getItem(IITM_SPRINT_STORAGE_KEY);
+    let saved = null;
+    try { saved = JSON.parse(raw); } catch (e) { /* unreadable: start from the seed */ }
+    if (isSprintState(saved)) return withSavedProgress(saved);
     localStorage.setItem(IITM_SPRINT_STORAGE_KEY, JSON.stringify(iitmSprintSeed));
-  } catch (e) { /* unreadable data or blocked storage: start from the seed */ }
+  } catch (e) { /* blocked storage: start from the seed */ }
   return iitmSprintSeed;
 }
