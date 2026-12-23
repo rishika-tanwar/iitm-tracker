@@ -199,6 +199,15 @@ details.exp summary { cursor: pointer; font-weight: 700; }
 .dp-sel { margin: 16px 0 12px; }
 .dp-done { display: flex; align-items: center; gap: 8px; font-weight: 700; cursor: pointer; white-space: nowrap; }
 .dp-verify { margin-top: 10px; }
+.dp-tabs { margin-bottom: 14px; }
+.dp-slot { display: flex; flex-direction: column; }
+.dp-act { margin-top: auto; padding-top: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.dp-missed { opacity: 0.5; text-decoration: line-through; }
+.dp-extra { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line); }
+.dp-extra .btn { margin-top: 10px; }
+.dp-right { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px 14px; }
+.dp-day { position: relative; }
+.dp-day.extra::after { content: ""; position: absolute; top: 6px; right: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--warn); }
 .dp-note { margin-top: 12px; }
 .dp-res-t { margin: 16px 0 10px; }
 .dp-link { display: block; font-size: 0.9rem; font-weight: 600; margin: 8px 0; }
@@ -788,20 +797,24 @@ const TIMES = {
   night: "Night (9:30 PM – 11:15 PM)",
 };
 // verify: weeks whose topics still need checking against the portal syllabus.
-const slot = (time, title, topic, verify = "") => ({ label: TIMES[time] || time, title, topic, verify });
-const errorRedo = () => slot("night", "Error log + cross-check", "Redo wrong questions + 30-min weak-topic drill");
-const day = (date, title, slots, { exam = "", note = "" } = {}) => ({ date, title, slots, exam, note, done: false });
+// host: which missed topics this lighter slot can take in, "any" or only the "same" subject.
+// repeats: an open-ended review slot, so there is nothing to carry over if it's missed.
+const slot = (time, title, topic, { verify = "", host = "", repeats = false } = {}) =>
+  ({ time: TIMES[time] ? time : "", label: TIMES[time] || time, title, topic, verify, host, movable: !!TIMES[time] && !repeats });
+const errorRedo = () => slot("night", "Error log + cross-check", "Redo wrong questions + 30-min weak-topic drill", { host: "any", repeats: true });
+// free: empty times that can take in a missed topic.
+const day = (date, title, slots, { exam = "", note = "", free = [] } = {}) => ({ date, title, slots, exam, note, free, done: false });
 
-const taper = (date, evening) => day(date, "OPPE 2 taper + End Term hold", [
-  slot("morning", "Maths 2 PYQs", "90–120 min today, shared with Stats 2"),
-  slot("afternoon", "Stats 2 PYQs", "90–120 min today, shared with Maths 2"),
+const taper = (date, evening, options) => day(date, "OPPE 2 taper + End Term hold", [
+  slot("morning", "Maths 2 PYQs", "90–120 min today, shared with Stats 2", options && { host: "same" }),
+  slot("afternoon", "Stats 2 PYQs", "90–120 min today, shared with Maths 2", options && { host: "same" }),
   evening,
-]);
+], options);
 const alternatePyqs = (date) => day(date, "Alternate full timed PYQs", [
   slot("morning", "Maths 2 · full timed PYQ", "On paper, then error log"),
   slot("afternoon", "Stats 2 · full timed PYQ", "On paper, then formula card"),
-  slot("night", "Repeat mistakes", "Past errors & test-selection rules"),
-]);
+  slot("night", "Repeat mistakes", "Past errors & test-selection rules", { host: "any", repeats: true }),
+], { free: ["evening"] });
 
 const iitmSprintSeed = {
   version: 3,
@@ -852,14 +865,14 @@ const iitmSprintSeed = {
     day("2026-12-25", "W5–W6", [
       slot("morning", "Maths 2 · W5–W6", "Null space/nullity, linear maps, ordered bases, kernel/image"),
       slot("afternoon", "Stats 2 · W5–W6", "Continuous functions/expectations, jointly continuous RVs, conditional density"),
-      slot("evening", "Python · W6–W7 patch + W8", "File handling, Caesar cipher, error handling", "W6–W7"),
+      slot("evening", "Python · W6–W7 patch + W8", "File handling, Caesar cipher, error handling", { verify: "W6–W7" }),
       errorRedo(),
     ]),
     day("2026-12-26", "W7–W8", [
       slot("morning", "Maths 2 · W7–W8", "Similarity, inner products, orthogonality, projections, Gram-Schmidt"),
       slot("afternoon", "Stats 2 · W7–W8", "i.i.d. samples, sums of RVs, MGFs, CLT"),
       slot("evening", "Python · W9", "Recursion, recursive sorting, binary search"),
-      slot("night", "PYQ sweep", "W1–W8 questions"),
+      slot("night", "PYQ sweep", "W1–W8 questions", { host: "any" }),
     ]),
     day("2026-12-27", "W9", [
       slot("morning", "Maths 2 · W9", "Multivariable limits/continuity, partial/directional derivatives, gradient"),
@@ -871,22 +884,23 @@ const iitmSprintSeed = {
       slot("morning", "Maths 2 · W10", "Steepest ascent/descent, tangent hyperplanes, critical points"),
       slot("afternoon", "Stats 2 · W10", "Bayesian estimation, priors, model estimation"),
       slot("evening", "Python · OPPE 2 drill", "Dict/list nesting, parsing, edge cases"),
-      slot("night", "Maths 2 error sheet", "Go back over your logged mistakes"),
+      slot("night", "Maths 2 error sheet", "Go back over your logged mistakes", { host: "any" }),
     ]),
     day("2026-12-29", "W11–W12 + mocks", [
       slot("morning", "Maths 2 · W11–W12", "Hessian matrix, local extrema f(x,y) & f(x,y,z), differentiability"),
       slot("afternoon", "Stats 2 · W11", "Hypothesis testing, size/power, p-values, z-test"),
       slot("evening", "Python · 2 OPPE mocks", "Both timed, no AI"),
-      slot("night", "Stats 2 formula card", "Bring it up to date"),
+      slot("night", "Stats 2 formula card", "Bring it up to date", { host: "any" }),
     ]),
     day("2026-12-30", "PYQs + mocks", [
       slot("morning", "Maths 2 · W1–W6 PYQs", "On paper, then error log"),
       slot("afternoon", "Stats 2 · W12", "t-test, chi-squared test for variance, two-sample z/F tests"),
       slot("evening", "Python · 2 OPPE mocks", "Both timed, no AI"),
-      slot("night", "OPPE bug log", "Go over the bugs from your mocks"),
+      slot("night", "OPPE bug log", "Go over the bugs from your mocks", { host: "any" }),
     ]),
-    taper("2026-12-31", slot("evening", "Python · 1 mock", "Timed, no AI")),
-    taper("2027-01-01", slot("evening", "Python · 1 mock", "Timed, no AI")),
+    taper("2026-12-31", slot("evening", "Python · 1 mock", "Timed, no AI"), { free: ["night"] }),
+    taper("2027-01-01", slot("evening", "Python · 1 mock", "Timed, no AI"), { free: ["night"] }),
+    // The day before OPPE 2 stays light, so it takes in nothing.
     taper("2027-01-02", slot("evening", "Python · light review", "45 min only")),
     // Exam timings come from the hall ticket, so exam days have no clock times.
     day("2027-01-03", "Python OPPE 2", [
@@ -895,16 +909,16 @@ const iitmSprintSeed = {
       slot("After the exam", "Maths 2 review", "90 min on Hessian & extrema"),
     ], { exam: "OPPE 2" }),
     day("2027-01-04", "Weak-topic drills", [
-      slot("morning", "Maths 2 · W7–W12", "Weak-topic drills"),
-      slot("afternoon", "Stats 2 · W7–W12", "Weak-topic drills"),
-      slot("evening", "Python · W11 + W12 check", "NumPy, Pandas, Matplotlib", "W12"),
+      slot("morning", "Maths 2 · W7–W12", "Weak-topic drills", { host: "same" }),
+      slot("afternoon", "Stats 2 · W7–W12", "Weak-topic drills", { host: "same" }),
+      slot("evening", "Python · W11 + W12 check", "NumPy, Pandas, Matplotlib", { verify: "W12" }),
       errorRedo(),
     ]),
     day("2027-01-05", "Full End Term PYQs", [
       slot("morning", "Maths 2 · End Term PYQ", "Full paper, timed"),
       slot("afternoon", "Stats 2 · End Term PYQ", "Full paper, timed"),
       slot("evening", "Python · W8–W11", "Output tracing"),
-      slot("night", "Formula sheet", "Rewrite the 2-page sheet"),
+      slot("night", "Formula sheet", "Rewrite the 2-page sheet", { host: "any" }),
     ]),
     alternatePyqs("2027-01-06"),
     alternatePyqs("2027-01-07"),
@@ -918,6 +932,8 @@ const iitmSprintSeed = {
       slot("Exam", "End Term examinations", "Check your hall ticket for the time"),
     ], { exam: "End Term" }),
   ],
+  // Slots marked "Not done": { id: "date/time", after: last date it was missed, to: "date/time" or null }.
+  missed: [],
   resources: [
     { course: "Maths 2", links: [
       ["Khan Academy: linear algebra", "https://www.khanacademy.org/math/linear-algebra"],
@@ -937,14 +953,19 @@ const iitmSprintSeed = {
 const isSprintState = (s) =>
   !!s && s.version === iitmSprintSeed.version && ["timelines", "checklist", "days"].every((k) => Array.isArray(s[k]));
 
-// The plan always comes from the seed; only ticks and the open/closed state come from saved data.
+// The plan always comes from the seed; only ticks, missed slots and the open/closed state come from saved data.
 function withSavedProgress(saved) {
   const keep = (list, old, id, flag) => {
     const on = new Set(old.filter((x) => x && x[flag] === true).map((x) => x[id]));
     return list.map((x) => ({ ...x, [flag]: on.has(x[id]) }));
   };
+  const isSlot = (id) => iitmSprintSeed.days.some((d) =>
+    d.slots.some((s) => s.time && `${d.date}/${s.time}` === id) || d.free.some((t) => `${d.date}/${t}` === id));
   return {
     ...iitmSprintSeed,
+    missed: (Array.isArray(saved.missed) ? saved.missed : [])
+      .filter((m) => m && isSlot(m.id) && (m.to === null || isSlot(m.to)))
+      .map((m) => ({ id: m.id, after: String(m.after), to: m.to })),
     plannerOpen: saved.plannerOpen !== false,
     timelines: keep(iitmSprintSeed.timelines, saved.timelines, "id", "done"),
     checklist: keep(iitmSprintSeed.checklist, saved.checklist, "id", "checked"),
@@ -969,6 +990,58 @@ function hydrateTrackerState() {
     localStorage.setItem(IITM_SPRINT_STORAGE_KEY, JSON.stringify(iitmSprintSeed));
   } catch (e) { /* blocked storage: start from the seed */ }
   return iitmSprintSeed;
+}
+// Decides which coming slot each missed topic moves to.
+const START = { morning: "08:30", afternoon: "13:30", evening: "17:30", night: "21:30" };
+const subjectOf = (title) => (/^(Maths|Stats|Python)/.exec(title) || [""])[0];
+const order = (id) => { const [date, time] = id.split("/"); return `${date} ${START[time]}`; };
+
+function findSlot(days, id) {
+  const [date, time] = id.split("/");
+  return days.find((d) => d.date === date).slots.find((s) => s.time === time);
+}
+// Python work planned before OPPE 2 is needed for OPPE 2. Everything else is needed for the End Term.
+function neededFor(days, id, { oppe2Date, endTermDate }) {
+  return /Python|OPPE/.test(findSlot(days, id).title) && id < oppe2Date ? oppe2Date : endTermDate;
+}
+const hasStarted = (id, now) => order(id) <= now;
+
+// now is "YYYY-MM-DD HH:MM". Topics whose new slot has already started stay where they are;
+// the rest are placed again, most urgent exam first, one per slot, on a later day than they were missed.
+function planCatchUps(days, missed, examWindow, now) {
+  const settled = missed.filter((m) => m.to && hasStarted(m.to, now) && m.to.slice(0, 10) > m.after);
+  const waiting = missed.filter((m) => !settled.includes(m))
+    .map((m) => ({ ...m, to: null, by: neededFor(days, m.id, examWindow), subject: subjectOf(findSlot(days, m.id).title) }))
+    .sort((a, b) => (a.by + order(a.id) < b.by + order(b.id) ? -1 : 1));
+
+  const taken = new Set([...missed.map((m) => m.id), ...settled.map((m) => m.to)]);
+  const light = [], full = [];
+  for (const d of days) {
+    for (const time of d.free) light.push({ id: `${d.date}/${time}`, subject: "" });
+    for (const s of d.slots) {
+      if (!s.time) continue;
+      const id = `${d.date}/${s.time}`, subject = subjectOf(s.title);
+      if (s.host) light.push({ id, subject: s.host === "same" ? subject : "" });
+      else if (subject && d.date !== dayBefore(examWindow.oppe2Date)) full.push({ id, subject });
+    }
+  }
+  const byTime = (a, b) => (order(a.id) < order(b.id) ? -1 : 1);
+  const pick = (list, m) => list.sort(byTime).find((c) =>
+    !taken.has(c.id) && !hasStarted(c.id, now) && c.id.slice(0, 10) > m.after && c.id.slice(0, 10) < m.by && (!c.subject || c.subject === m.subject));
+
+  // Lighter slots first; doubling up on a full slot of the same subject only when those run out.
+  for (const list of [light, full]) for (const m of waiting) {
+    if (m.to) continue;
+    const found = pick(list, m);
+    if (found) { m.to = found.id; taken.add(found.id); }
+  }
+  const placed = new Map(waiting.map((m) => [m.id, m.to]));
+  return missed.map((m) => (placed.has(m.id) ? { ...m, to: placed.get(m.id) } : m));
+}
+function dayBefore(date) {
+  const d = new Date(`${date}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - 1);
+  return d.toISOString().slice(0, 10);
 }
 // Same job as a React useSprintTracker hook, in plain JS because this app doesn't use React.
 // The caller re-renders after a change.
@@ -1006,6 +1079,20 @@ function useSprintTracker({ onSaveError = () => {} } = {}) {
       ),
     }));
 
+  const setMissed = (update, now) =>
+    setState((prev) => ({ ...prev, missed: planCatchUps(prev.days, update(prev.missed), prev.examWindow, now) }));
+
+  // ids are "date/time". An id already in the list was missed again on its catch-up day, so it moves on from there.
+  // The day it was missed can't also be ticked as done.
+  const markNotDone = (ids, date, now) => {
+    setMissed((missed) => [
+      ...missed.map((m) => (ids.includes(m.id) ? { ...m, after: date } : m)),
+      ...ids.filter((id) => !missed.some((m) => m.id === id)).map((id) => ({ id, after: date, to: null })),
+    ], now);
+    setState((prev) => ({ ...prev, days: prev.days.map((d) => (d.date === date ? { ...d, done: false } : d)) }));
+  };
+  const undoNotDone = (id, now) => setMissed((missed) => missed.filter((m) => m.id !== id), now);
+
   const togglePlanner = () => setState((prev) => ({ ...prev, plannerOpen: !prev.plannerOpen }));
 
   const resetToSeed = () => setState(() => iitmSprintSeed);
@@ -1014,10 +1101,10 @@ function useSprintTracker({ onSaveError = () => {} } = {}) {
   // Picks up changes made in another tab.
   const reload = () => { state = hydrateTrackerState(); };
 
-  return { get state() { return state; }, toggleChecklistItem, toggleMilestone, toggleDay, togglePlanner, resetToSeed, replaceState, reload };
+  return { get state() { return state; }, toggleChecklistItem, toggleMilestone, toggleDay, markNotDone, undoNotDone, togglePlanner, resetToSeed, replaceState, reload };
 }
 // ── UI state (not saved) ──
-const U = { page: "Home", crsSel: null, notesSel: null, revSel: null, dpSel: null, dpRes: false, ttMonth: null, ttWeek: null, ttTab: "mine", assume: {}, cgTarget: null, sim: {} };
+const U = { page: "Home", crsSel: null, notesSel: null, revSel: null, dpSel: null, dpRes: false, dpTab: "days", ttMonth: null, ttWeek: null, ttTab: "mine", assume: {}, cgTarget: null, sim: {} };
 const PAGES = ["Home", "Courses", "Tasks", "Notes", "Planner", "Timelines", "Study", "CGPA", "Criteria", "Degree"];
 const PAGE_IC = { Home: "home", Courses: "book", Tasks: "task", Notes: "note", Planner: "cal", Timelines: "flag", Study: "timer", CGPA: "calc", Criteria: "rules", Degree: "cap" };
 
@@ -1553,23 +1640,71 @@ const DP_FIRST = toD(DP_DAYS[0]), DP_LAST = toD(DP_DAYS[DP_DAYS.length - 1]);
 // Today, or the nearest sprint day when today is outside the sprint.
 const dpToday = () => TODAY < DP_FIRST ? DP_DAYS[0] : (TODAY > DP_LAST ? DP_DAYS[DP_DAYS.length - 1] : TODAY_S);
 
+const dpNow = () => { const n = now(); return `${iso(n)} ${pad(n.getHours())}:${pad(n.getMinutes())}`; };
+const TIME_NAME = { morning: "Morning", afternoon: "Afternoon", evening: "Evening", night: "Night" };
+const dpWhen = id => { const [d, t] = id.split("/"); return `${fADM(toD(d))}, ${TIME_NAME[t]}`; };
+const dpExam = id => neededFor(sprint.state.days, id, sprint.state.examWindow) === sprint.state.examWindow.oppe2Date ? "OPPE 2" : "the End Term";
+// Everything on a day that can still be marked not done: its own slots, plus topics moved to it.
+function dpOpenItems(date) {
+  const { days, missed } = sprint.state;
+  const own = days.find(d => d.date === date).slots.filter(s => s.movable).map(s => `${date}/${s.time}`).filter(id => !missed.some(m => m.id === id));
+  return own.concat(missed.filter(m => m.to && m.to.startsWith(date)).map(m => m.id));
+}
+function markMissed(ids, date) {
+  sprint.markNotDone(ids, date, dpNow()); render();
+  const list = sprint.state.missed.filter(m => ids.includes(m.id)), left = list.filter(m => !m.to).length;
+  toast(left ? `${left} of ${list.length} couldn't fit before the exam. See the Not done tab.` : list.length === 1 ? `Moved to ${dpWhen(list[0].to)}` : `${list.length} topics moved to coming days`);
+}
+
 function dayPlanner() {
   if (!U.dpSel) U.dpSel = dpToday();
-  const { days, plannerOpen: open } = sprint.state, day = days.find(d => d.date === U.dpSel);
+  const { days, missed, plannerOpen: open } = sprint.state, day = days.find(d => d.date === U.dpSel);
   let h = `<div class="sp-head dp-top"><button class="dp-toggle" data-act="dpToggle" aria-expanded="${open}">${ic(open ? "chevDown" : "right")}<span class="sec2">Day-by-day sprint</span><span class="muted">${days.filter(d => d.done).length} of ${days.length} days done</span></button>
     ${open ? `<button class="btn sm" data-act="dpToday">Jump to today</button>` : ""}</div>`;
   if (!open) return h;
+  const waiting = missed.filter(m => !m.to || !hasStarted(m.to, dpNow())).length;
+  h += `<div class="seg-c dp-tabs">${[["days", "Day plan"], ["missed", `Not done${waiting ? " · " + waiting : ""}`]].map(([v, l]) => `<button class="${U.dpTab === v ? "on" : ""}" data-act="dpTab" data-v="${v}" aria-pressed="${U.dpTab === v}">${l}</button>`).join("")}</div>`;
+  if (U.dpTab === "missed") return h + dpMissedList();
   const pillsH = days.map(({ date, exam, done }) => {
     const d = toD(date), on = date === day.date;
-    const cls = ["dp-day", exam && "exam", done && "done", date === TODAY_S && "today", on && "on"].filter(Boolean).join(" ");
-    return `<button class="${cls}" data-act="dpDay" data-v="${date}" aria-pressed="${on}" aria-label="${fADM(d)}${exam ? ", " + exam : ""}${done ? ", done" : ""}"><small>${WD[wday(d)]}</small><b>${d.getDate()}</b><small>${exam || (done ? "✓" : MON[d.getMonth()])}</small></button>`;
+    const cls = ["dp-day", exam && "exam", done && "done", date === TODAY_S && "today", missed.some(m => m.to && m.to.startsWith(date)) && "extra", on && "on"].filter(Boolean).join(" ");
+    return `<button class="${cls}" data-act="dpDay" data-v="${date}" aria-pressed="${on}" aria-label="${fADM(d)}${exam ? ", " + exam : ""}${done ? ", done" : ""}${missed.some(m => m.to && m.to.startsWith(date)) ? ", has a catch-up" : ""}"><small>${WD[wday(d)]}</small><b>${d.getDate()}</b><small>${exam || (done ? "✓" : MON[d.getMonth()])}</small></button>`;
   }).join("");
-  const slots = day.slots.map(s => `<div class="tile2 sp-block" style="--c:${day.exam ? "var(--acc)" : sprintCol(s.title)}">
-    <div class="kpi-l">${esc(s.label)}</div><div class="sp-course">${esc(s.title)}</div><div class="muted">${esc(s.topic)}</div>${s.verify ? `<div class="dp-verify">${chip(`${esc(s.verify)}: Verify portal syllabus`, "warn")}</div>` : ""}</div>`).join("");
+  const catchUp = id => {
+    const m = missed.find(x => x.to === id);
+    if (!m) return "";
+    const s = findSlot(days, m.id);
+    return `<div class="dp-extra"><div class="kpi-l">Catch up · from ${fDM(toD(m.id.slice(0, 10)))}</div><b>${esc(s.title)}</b><div class="muted">${esc(s.topic)}</div>
+      <button class="btn sm" data-act="dpMiss" data-id="${m.id}" data-d="${day.date}">Not done</button></div>`;
+  };
+  // Empty times appear only when a missed topic has moved there.
+  const extra = day.free.filter(t => missed.some(m => m.to === `${day.date}/${t}`)).map(t => ({ time: t, label: sprint.state.dailyBlocks.find(b => b.id === t).label }));
+  const times = Object.keys(TIME_NAME), list = [...day.slots, ...extra];
+  if (extra.length) list.sort((a, b) => times.indexOf(a.time) - times.indexOf(b.time));
+  const slots = list.map(s => {
+    const id = `${day.date}/${s.time}`, m = s.title && s.time ? missed.find(x => x.id === id) : null;
+    const color = day.exam ? "var(--acc)" : s.title ? sprintCol(s.title) : "var(--acc)";
+    const own = !s.title ? "" : `<div class="sp-course">${esc(s.title)}</div><div class="muted">${esc(s.topic)}</div>${s.verify ? `<div class="dp-verify">${chip(`${esc(s.verify)}: Verify portal syllabus`, "warn")}</div>` : ""}`;
+    const action = m ? `<div class="dp-act"><span class="muted">${m.to ? `Moved to ${dpWhen(m.to)}` : `No room before ${dpExam(m.id)}`}</span><button class="btn sm" data-act="dpUndo" data-id="${id}">Undo</button></div>`
+      : s.movable ? `<div class="dp-act"><button class="btn sm" data-act="dpMiss" data-id="${id}" data-d="${day.date}">Not done</button></div>` : "";
+    return `<div class="tile2 sp-block dp-slot" style="--c:${color}"><div class="kpi-l">${esc(s.label)}</div><div${m ? ' class="dp-missed"' : ""}>${own}</div>${action}${s.time ? catchUp(id) : ""}</div>`;
+  }).join("");
   return h + `<div class="dp-days">${pillsH}</div>
     <div class="sp-head dp-sel"><div><b>${fADM(toD(day.date))}</b> <span class="muted">· ${esc(day.title)}</span></div>
-      <label class="dp-done"><input type="checkbox" data-chg="dpDone" data-d="${day.date}"${day.done ? " checked" : ""}>Day done</label></div>
-    <div class="grid g${day.slots.length}">${slots}</div>${day.note ? `<div class="muted dp-note">${esc(day.note)}</div>` : ""}${dpResources()}`;
+      <div class="dp-right">${dpOpenItems(day.date).length > 1 ? `<button class="btn sm" data-act="dpMissDay" data-d="${day.date}">Whole day not done</button>` : ""}<label class="dp-done"><input type="checkbox" data-chg="dpDone" data-d="${day.date}"${day.done ? " checked" : ""}>Day done</label></div></div>
+    <div class="grid g${list.length}">${slots}</div>${day.note ? `<div class="muted dp-note">${esc(day.note)}</div>` : ""}${dpResources()}`;
+}
+function dpMissedList() {
+  const { days, missed } = sprint.state;
+  if (!missed.length) return `<div class="card muted">Nothing here. If you miss a slot, press <b>Not done</b> on it and it moves to a coming day. Anything you don't mark counts as done.</div>`;
+  const rows = [...missed].sort((a, b) => a.id < b.id ? -1 : 1).map(m => {
+    const s = findSlot(days, m.id), past = m.to && hasStarted(m.to, dpNow()), date = m.to && m.to.slice(0, 10);
+    const status = !m.to ? chip(`No room before ${dpExam(m.id)}`, "bad") : past && date < TODAY_S ? chip("Caught up", "ok") : chip(`${fADM(toD(date))}, ${TIME_NAME[m.to.split("/")[1]]}`, "warn");
+    return `<div class="row"><div><b>${esc(s.title)}</b><div class="muted">${esc(s.topic)} · missed ${fADM(toD(m.id.slice(0, 10)))}</div></div>
+      <div class="dp-right">${status}${m.to ? `<button class="btn sm" data-act="dpOpen" data-v="${date}">Open day</button>` : ""}<button class="btn sm" data-act="dpUndo" data-id="${m.id}">Undo</button></div></div>`;
+  }).join("");
+  const stuck = missed.some(m => !m.to) ? `<div class="muted dp-note">Topics with no room need spare time of your own, or you can choose to skip them.</div>` : "";
+  return `<div class="card">${rows}</div>${stuck}`;
 }
 function dpResources() {
   const head = `<button class="dp-toggle dp-res-t" data-act="dpResources" aria-expanded="${U.dpRes}">${ic(U.dpRes ? "chevDown" : "right")}<b>Resources</b></button>`;
@@ -1664,14 +1799,19 @@ const ACT = {
   },
   pickFolder: () => document.getElementById("pick_dir").click(),
   pickFiles: () => document.getElementById("pick_files").click(),
+  dpMiss: el => markMissed([el.dataset.id], el.dataset.d),
+  dpMissDay: el => markMissed(dpOpenItems(el.dataset.d), el.dataset.d),
+  dpUndo: el => { sprint.undoNotDone(el.dataset.id, dpNow()); render(); },
+  dpTab: el => { U.dpTab = el.dataset.v; render(); },
+  dpOpen: el => { U.dpTab = "days"; U.dpSel = el.dataset.v; render(); },
   dpDay: el => { U.dpSel = el.dataset.v; render(); },
   dpToggle: () => { sprint.togglePlanner(); render(); },
   dpResources: () => { U.dpRes = !U.dpRes; render(); },
   dpToday: () => {
-    U.dpSel = dpToday(); render();
+    U.dpTab = "days"; U.dpSel = dpToday(); render();
     if (U.dpSel !== TODAY_S) toast(TODAY < DP_FIRST ? `The sprint starts on ${fDM(DP_FIRST)}` : `The sprint ended on ${fDM(DP_LAST)}`);
   },
-  askResetSprint: () => openDlg("Reset the sprint plan?", `<p class="muted">This unticks every timeline, checklist item and Planner day, and puts the original plan back. Your marks, notes and everything else stay as they are.</p>
+  askResetSprint: () => openDlg("Reset the sprint plan?", `<p class="muted">This unticks every timeline, checklist item and Planner day, clears everything marked not done, and puts the original plan back. Your marks, notes and everything else stay as they are.</p>
     <button class="btn pri w" data-act="resetSprint" type="button">Reset to seed</button>`),
   resetSprint: () => { sprint.resetToSeed(); document.getElementById("dlg").close(); render(); toast("Sprint plan reset"); },
   quickTask: () => openDlg("Add a task", addTaskForm()),

@@ -8,20 +8,24 @@ const TIMES = {
   night: "Night (9:30 PM – 11:15 PM)",
 };
 // verify: weeks whose topics still need checking against the portal syllabus.
-const slot = (time, title, topic, verify = "") => ({ label: TIMES[time] || time, title, topic, verify });
-const errorRedo = () => slot("night", "Error log + cross-check", "Redo wrong questions + 30-min weak-topic drill");
-const day = (date, title, slots, { exam = "", note = "" } = {}) => ({ date, title, slots, exam, note, done: false });
+// host: which missed topics this lighter slot can take in, "any" or only the "same" subject.
+// repeats: an open-ended review slot, so there is nothing to carry over if it's missed.
+const slot = (time, title, topic, { verify = "", host = "", repeats = false } = {}) =>
+  ({ time: TIMES[time] ? time : "", label: TIMES[time] || time, title, topic, verify, host, movable: !!TIMES[time] && !repeats });
+const errorRedo = () => slot("night", "Error log + cross-check", "Redo wrong questions + 30-min weak-topic drill", { host: "any", repeats: true });
+// free: empty times that can take in a missed topic.
+const day = (date, title, slots, { exam = "", note = "", free = [] } = {}) => ({ date, title, slots, exam, note, free, done: false });
 
-const taper = (date, evening) => day(date, "OPPE 2 taper + End Term hold", [
-  slot("morning", "Maths 2 PYQs", "90–120 min today, shared with Stats 2"),
-  slot("afternoon", "Stats 2 PYQs", "90–120 min today, shared with Maths 2"),
+const taper = (date, evening, options) => day(date, "OPPE 2 taper + End Term hold", [
+  slot("morning", "Maths 2 PYQs", "90–120 min today, shared with Stats 2", options && { host: "same" }),
+  slot("afternoon", "Stats 2 PYQs", "90–120 min today, shared with Maths 2", options && { host: "same" }),
   evening,
-]);
+], options);
 const alternatePyqs = (date) => day(date, "Alternate full timed PYQs", [
   slot("morning", "Maths 2 · full timed PYQ", "On paper, then error log"),
   slot("afternoon", "Stats 2 · full timed PYQ", "On paper, then formula card"),
-  slot("night", "Repeat mistakes", "Past errors & test-selection rules"),
-]);
+  slot("night", "Repeat mistakes", "Past errors & test-selection rules", { host: "any", repeats: true }),
+], { free: ["evening"] });
 
 export const iitmSprintSeed = {
   version: 3,
@@ -72,14 +76,14 @@ export const iitmSprintSeed = {
     day("2026-12-25", "W5–W6", [
       slot("morning", "Maths 2 · W5–W6", "Null space/nullity, linear maps, ordered bases, kernel/image"),
       slot("afternoon", "Stats 2 · W5–W6", "Continuous functions/expectations, jointly continuous RVs, conditional density"),
-      slot("evening", "Python · W6–W7 patch + W8", "File handling, Caesar cipher, error handling", "W6–W7"),
+      slot("evening", "Python · W6–W7 patch + W8", "File handling, Caesar cipher, error handling", { verify: "W6–W7" }),
       errorRedo(),
     ]),
     day("2026-12-26", "W7–W8", [
       slot("morning", "Maths 2 · W7–W8", "Similarity, inner products, orthogonality, projections, Gram-Schmidt"),
       slot("afternoon", "Stats 2 · W7–W8", "i.i.d. samples, sums of RVs, MGFs, CLT"),
       slot("evening", "Python · W9", "Recursion, recursive sorting, binary search"),
-      slot("night", "PYQ sweep", "W1–W8 questions"),
+      slot("night", "PYQ sweep", "W1–W8 questions", { host: "any" }),
     ]),
     day("2026-12-27", "W9", [
       slot("morning", "Maths 2 · W9", "Multivariable limits/continuity, partial/directional derivatives, gradient"),
@@ -91,22 +95,23 @@ export const iitmSprintSeed = {
       slot("morning", "Maths 2 · W10", "Steepest ascent/descent, tangent hyperplanes, critical points"),
       slot("afternoon", "Stats 2 · W10", "Bayesian estimation, priors, model estimation"),
       slot("evening", "Python · OPPE 2 drill", "Dict/list nesting, parsing, edge cases"),
-      slot("night", "Maths 2 error sheet", "Go back over your logged mistakes"),
+      slot("night", "Maths 2 error sheet", "Go back over your logged mistakes", { host: "any" }),
     ]),
     day("2026-12-29", "W11–W12 + mocks", [
       slot("morning", "Maths 2 · W11–W12", "Hessian matrix, local extrema f(x,y) & f(x,y,z), differentiability"),
       slot("afternoon", "Stats 2 · W11", "Hypothesis testing, size/power, p-values, z-test"),
       slot("evening", "Python · 2 OPPE mocks", "Both timed, no AI"),
-      slot("night", "Stats 2 formula card", "Bring it up to date"),
+      slot("night", "Stats 2 formula card", "Bring it up to date", { host: "any" }),
     ]),
     day("2026-12-30", "PYQs + mocks", [
       slot("morning", "Maths 2 · W1–W6 PYQs", "On paper, then error log"),
       slot("afternoon", "Stats 2 · W12", "t-test, chi-squared test for variance, two-sample z/F tests"),
       slot("evening", "Python · 2 OPPE mocks", "Both timed, no AI"),
-      slot("night", "OPPE bug log", "Go over the bugs from your mocks"),
+      slot("night", "OPPE bug log", "Go over the bugs from your mocks", { host: "any" }),
     ]),
-    taper("2026-12-31", slot("evening", "Python · 1 mock", "Timed, no AI")),
-    taper("2027-01-01", slot("evening", "Python · 1 mock", "Timed, no AI")),
+    taper("2026-12-31", slot("evening", "Python · 1 mock", "Timed, no AI"), { free: ["night"] }),
+    taper("2027-01-01", slot("evening", "Python · 1 mock", "Timed, no AI"), { free: ["night"] }),
+    // The day before OPPE 2 stays light, so it takes in nothing.
     taper("2027-01-02", slot("evening", "Python · light review", "45 min only")),
     // Exam timings come from the hall ticket, so exam days have no clock times.
     day("2027-01-03", "Python OPPE 2", [
@@ -115,16 +120,16 @@ export const iitmSprintSeed = {
       slot("After the exam", "Maths 2 review", "90 min on Hessian & extrema"),
     ], { exam: "OPPE 2" }),
     day("2027-01-04", "Weak-topic drills", [
-      slot("morning", "Maths 2 · W7–W12", "Weak-topic drills"),
-      slot("afternoon", "Stats 2 · W7–W12", "Weak-topic drills"),
-      slot("evening", "Python · W11 + W12 check", "NumPy, Pandas, Matplotlib", "W12"),
+      slot("morning", "Maths 2 · W7–W12", "Weak-topic drills", { host: "same" }),
+      slot("afternoon", "Stats 2 · W7–W12", "Weak-topic drills", { host: "same" }),
+      slot("evening", "Python · W11 + W12 check", "NumPy, Pandas, Matplotlib", { verify: "W12" }),
       errorRedo(),
     ]),
     day("2027-01-05", "Full End Term PYQs", [
       slot("morning", "Maths 2 · End Term PYQ", "Full paper, timed"),
       slot("afternoon", "Stats 2 · End Term PYQ", "Full paper, timed"),
       slot("evening", "Python · W8–W11", "Output tracing"),
-      slot("night", "Formula sheet", "Rewrite the 2-page sheet"),
+      slot("night", "Formula sheet", "Rewrite the 2-page sheet", { host: "any" }),
     ]),
     alternatePyqs("2027-01-06"),
     alternatePyqs("2027-01-07"),
@@ -138,6 +143,8 @@ export const iitmSprintSeed = {
       slot("Exam", "End Term examinations", "Check your hall ticket for the time"),
     ], { exam: "End Term" }),
   ],
+  // Slots marked "Not done": { id: "date/time", after: last date it was missed, to: "date/time" or null }.
+  missed: [],
   resources: [
     { course: "Maths 2", links: [
       ["Khan Academy: linear algebra", "https://www.khanacademy.org/math/linear-algebra"],
@@ -157,14 +164,19 @@ export const iitmSprintSeed = {
 export const isSprintState = (s) =>
   !!s && s.version === iitmSprintSeed.version && ["timelines", "checklist", "days"].every((k) => Array.isArray(s[k]));
 
-// The plan always comes from the seed; only ticks and the open/closed state come from saved data.
+// The plan always comes from the seed; only ticks, missed slots and the open/closed state come from saved data.
 export function withSavedProgress(saved) {
   const keep = (list, old, id, flag) => {
     const on = new Set(old.filter((x) => x && x[flag] === true).map((x) => x[id]));
     return list.map((x) => ({ ...x, [flag]: on.has(x[id]) }));
   };
+  const isSlot = (id) => iitmSprintSeed.days.some((d) =>
+    d.slots.some((s) => s.time && `${d.date}/${s.time}` === id) || d.free.some((t) => `${d.date}/${t}` === id));
   return {
     ...iitmSprintSeed,
+    missed: (Array.isArray(saved.missed) ? saved.missed : [])
+      .filter((m) => m && isSlot(m.id) && (m.to === null || isSlot(m.to)))
+      .map((m) => ({ id: m.id, after: String(m.after), to: m.to })),
     plannerOpen: saved.plannerOpen !== false,
     timelines: keep(iitmSprintSeed.timelines, saved.timelines, "id", "done"),
     checklist: keep(iitmSprintSeed.checklist, saved.checklist, "id", "checked"),

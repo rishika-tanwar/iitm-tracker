@@ -85,14 +85,19 @@ const ACT = {
   },
   pickFolder: () => document.getElementById("pick_dir").click(),
   pickFiles: () => document.getElementById("pick_files").click(),
+  dpMiss: el => markMissed([el.dataset.id], el.dataset.d),
+  dpMissDay: el => markMissed(dpOpenItems(el.dataset.d), el.dataset.d),
+  dpUndo: el => { sprint.undoNotDone(el.dataset.id, dpNow()); render(); },
+  dpTab: el => { U.dpTab = el.dataset.v; render(); },
+  dpOpen: el => { U.dpTab = "days"; U.dpSel = el.dataset.v; render(); },
   dpDay: el => { U.dpSel = el.dataset.v; render(); },
   dpToggle: () => { sprint.togglePlanner(); render(); },
   dpResources: () => { U.dpRes = !U.dpRes; render(); },
   dpToday: () => {
-    U.dpSel = dpToday(); render();
+    U.dpTab = "days"; U.dpSel = dpToday(); render();
     if (U.dpSel !== TODAY_S) toast(TODAY < DP_FIRST ? `The sprint starts on ${fDM(DP_FIRST)}` : `The sprint ended on ${fDM(DP_LAST)}`);
   },
-  askResetSprint: () => openDlg("Reset the sprint plan?", `<p class="muted">This unticks every timeline, checklist item and Planner day, and puts the original plan back. Your marks, notes and everything else stay as they are.</p>
+  askResetSprint: () => openDlg("Reset the sprint plan?", `<p class="muted">This unticks every timeline, checklist item and Planner day, clears everything marked not done, and puts the original plan back. Your marks, notes and everything else stay as they are.</p>
     <button class="btn pri w" data-act="resetSprint" type="button">Reset to seed</button>`),
   resetSprint: () => { sprint.resetToSeed(); document.getElementById("dlg").close(); render(); toast("Sprint plan reset"); },
   quickTask: () => openDlg("Add a task", addTaskForm()),
