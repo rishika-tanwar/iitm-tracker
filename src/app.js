@@ -159,7 +159,7 @@ const INP = {
     const n = now();
     S.notes[sel + "::edited"] = `${fDM(n)}, ${pad(n.getHours())}:${pad(n.getMinutes())}`;
     const words = el.value.trim() ? el.value.trim().split(/\s+/).length : 0;
-    document.getElementById("note_meta").textContent = `${words} words · last edited ${S.notes[sel + "::edited"]}`;
+    document.getElementById("note_meta").textContent = `${words} words · last edited ${time12(S.notes[sel + "::edited"])}`;
     clearTimeout(noteT); noteT = setTimeout(save, 400);
   },
 };

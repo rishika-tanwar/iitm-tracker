@@ -20,7 +20,7 @@ function dayPlanner() {
   return h + `<div class="dp-days">${pillsH}</div>
     <div class="sp-head dp-sel"><div><b>${fADM(toD(day.date))}</b> <span class="muted">· ${esc(day.title)}</span></div>
       <label class="dp-done"><input type="checkbox" data-chg="dpDone" data-d="${day.date}"${day.done ? " checked" : ""}>Day done</label></div>
-    <div class="grid ${day.slots.length > 3 ? "g4" : "g3"}">${slots}</div>${dpResources()}`;
+    <div class="grid g${day.slots.length}">${slots}</div>${day.note ? `<div class="muted dp-note">${esc(day.note)}</div>` : ""}${dpResources()}`;
 }
 function dpResources() {
   const head = `<button class="dp-toggle dp-res-t" data-act="dpResources" aria-expanded="${U.dpRes}">${ic(U.dpRes ? "chevDown" : "right")}<b>Resources</b></button>`;
