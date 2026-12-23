@@ -1,6 +1,7 @@
 // Same job as a React useSprintTracker hook, in plain JS because this app doesn't use React.
 // The caller re-renders after a change.
 import { hydrateTrackerState, iitmSprintSeed, isSprintState, withSavedProgress, IITM_SPRINT_STORAGE_KEY } from "../data/iitmSprintSeed.js";
+import { planCatchUps } from "./planCatchUps.js";
 
 export function useSprintTracker({ onSaveError = () => {} } = {}) {
   let state = hydrateTrackerState();
@@ -35,6 +36,20 @@ export function useSprintTracker({ onSaveError = () => {} } = {}) {
       ),
     }));
 
+  const setMissed = (update, now) =>
+    setState((prev) => ({ ...prev, missed: planCatchUps(prev.days, update(prev.missed), prev.examWindow, now) }));
+
+  // ids are "date/time". An id already in the list was missed again on its catch-up day, so it moves on from there.
+  // The day it was missed can't also be ticked as done.
+  const markNotDone = (ids, date, now) => {
+    setMissed((missed) => [
+      ...missed.map((m) => (ids.includes(m.id) ? { ...m, after: date } : m)),
+      ...ids.filter((id) => !missed.some((m) => m.id === id)).map((id) => ({ id, after: date, to: null })),
+    ], now);
+    setState((prev) => ({ ...prev, days: prev.days.map((d) => (d.date === date ? { ...d, done: false } : d)) }));
+  };
+  const undoNotDone = (id, now) => setMissed((missed) => missed.filter((m) => m.id !== id), now);
+
   const togglePlanner = () => setState((prev) => ({ ...prev, plannerOpen: !prev.plannerOpen }));
 
   const resetToSeed = () => setState(() => iitmSprintSeed);
@@ -43,5 +58,5 @@ export function useSprintTracker({ onSaveError = () => {} } = {}) {
   // Picks up changes made in another tab.
   const reload = () => { state = hydrateTrackerState(); };
 
-  return { get state() { return state; }, toggleChecklistItem, toggleMilestone, toggleDay, togglePlanner, resetToSeed, replaceState, reload };
+  return { get state() { return state; }, toggleChecklistItem, toggleMilestone, toggleDay, markNotDone, undoNotDone, togglePlanner, resetToSeed, replaceState, reload };
 }

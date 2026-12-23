@@ -199,6 +199,15 @@ details.exp summary { cursor: pointer; font-weight: 700; }
 .dp-sel { margin: 16px 0 12px; }
 .dp-done { display: flex; align-items: center; gap: 8px; font-weight: 700; cursor: pointer; white-space: nowrap; }
 .dp-verify { margin-top: 10px; }
+.dp-tabs { margin-bottom: 14px; }
+.dp-slot { display: flex; flex-direction: column; }
+.dp-act { margin-top: auto; padding-top: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.dp-missed { opacity: 0.5; text-decoration: line-through; }
+.dp-extra { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line); }
+.dp-extra .btn { margin-top: 10px; }
+.dp-right { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px 14px; }
+.dp-day { position: relative; }
+.dp-day.extra::after { content: ""; position: absolute; top: 6px; right: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--warn); }
 .dp-note { margin-top: 12px; }
 .dp-res-t { margin: 16px 0 10px; }
 .dp-link { display: block; font-size: 0.9rem; font-weight: 600; margin: 8px 0; }
