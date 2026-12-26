@@ -1,11 +1,15 @@
 // ═════════════ Day-by-day sprint (top of Planner) ═════════════
 const DP_DAYS = iitmSprintSeed.days.map(d => d.date);
 const DP_FIRST = toD(DP_DAYS[0]), DP_LAST = toD(DP_DAYS[DP_DAYS.length - 1]);
+// Until 4:00 AM it still counts as the day before: 12:45 AM on 27 Dec is "2026-12-26 24:45".
+const dpNow = () => {
+  const n = now(), late = n.getHours() < 4;
+  return `${iso(late ? addD(toD(iso(n)), -1) : n)} ${pad(n.getHours() + (late ? 24 : 0))}:${pad(n.getMinutes())}`;
+};
+const dpDate = () => dpNow().slice(0, 10);
 // Today, or the nearest sprint day when today is outside the sprint.
-const dpToday = () => TODAY < DP_FIRST ? DP_DAYS[0] : (TODAY > DP_LAST ? DP_DAYS[DP_DAYS.length - 1] : TODAY_S);
-
-const dpNow = () => { const n = now(); return `${iso(n)} ${pad(n.getHours())}:${pad(n.getMinutes())}`; };
-const TIME_NAME = { morning: "Morning", afternoon: "Afternoon", evening: "Evening", night: "Night" };
+const dpToday = () => { const t = dpDate(), last = DP_DAYS[DP_DAYS.length - 1]; return t < DP_DAYS[0] ? DP_DAYS[0] : t > last ? last : t; };
+const TIME_NAME = { afternoon: "Afternoon", evening: "Evening", night: "Night", late: "Late night" };
 const dpWhen = id => { const [d, t] = id.split("/"); return `${fADM(toD(d))}, ${TIME_NAME[t]}`; };
 const dpExam = id => neededFor(sprint.state.days, id, sprint.state.examWindow) === sprint.state.examWindow.oppe2Date ? "OPPE 2" : "the End Term";
 // Everything on a day that can still be marked not done: its own slots, plus topics moved to it.
@@ -31,7 +35,7 @@ function dayPlanner() {
   if (U.dpTab === "missed") return h + dpMissedList();
   const pillsH = days.map(({ date, exam, done }) => {
     const d = toD(date), on = date === day.date;
-    const cls = ["dp-day", exam && "exam", done && "done", date === TODAY_S && "today", missed.some(m => m.to && m.to.startsWith(date)) && "extra", on && "on"].filter(Boolean).join(" ");
+    const cls = ["dp-day", exam && "exam", done && "done", date === dpDate() && "today", missed.some(m => m.to && m.to.startsWith(date)) && "extra", on && "on"].filter(Boolean).join(" ");
     return `<button class="${cls}" data-act="dpDay" data-v="${date}" aria-pressed="${on}" aria-label="${fADM(d)}${exam ? ", " + exam : ""}${done ? ", done" : ""}${missed.some(m => m.to && m.to.startsWith(date)) ? ", has a catch-up" : ""}"><small>${WD[wday(d)]}</small><b>${d.getDate()}</b><small>${exam || (done ? "✓" : MON[d.getMonth()])}</small></button>`;
   }).join("");
   const catchUp = id => {
@@ -56,14 +60,14 @@ function dayPlanner() {
   return h + `<div class="dp-days">${pillsH}</div>
     <div class="sp-head dp-sel"><div><b>${fADM(toD(day.date))}</b> <span class="muted">· ${esc(day.title)}</span></div>
       <div class="dp-right">${dpOpenItems(day.date).length > 1 ? `<button class="btn sm" data-act="dpMissDay" data-d="${day.date}">Whole day not done</button>` : ""}<label class="dp-done"><input type="checkbox" data-chg="dpDone" data-d="${day.date}"${day.done ? " checked" : ""}>Day done</label></div></div>
-    <div class="grid g${list.length}">${slots}</div>${day.note ? `<div class="muted dp-note">${esc(day.note)}</div>` : ""}${dpResources()}`;
+    <div class="grid g${list.length}">${slots}</div>${dpResources()}`;
 }
 function dpMissedList() {
   const { days, missed } = sprint.state;
   if (!missed.length) return `<div class="card muted">Nothing here. If you miss a slot, press <b>Not done</b> on it and it moves to a coming day. Anything you don't mark counts as done.</div>`;
   const rows = [...missed].sort((a, b) => a.id < b.id ? -1 : 1).map(m => {
     const s = findSlot(days, m.id), past = m.to && hasStarted(m.to, dpNow()), date = m.to && m.to.slice(0, 10);
-    const status = !m.to ? chip(`No room before ${dpExam(m.id)}`, "bad") : past && date < TODAY_S ? chip("Caught up", "ok") : chip(`${fADM(toD(date))}, ${TIME_NAME[m.to.split("/")[1]]}`, "warn");
+    const status = !m.to ? chip(`No room before ${dpExam(m.id)}`, "bad") : past && date < dpDate() ? chip("Caught up", "ok") : chip(`${fADM(toD(date))}, ${TIME_NAME[m.to.split("/")[1]]}`, "warn");
     return `<div class="row"><div><b>${esc(s.title)}</b><div class="muted">${esc(s.topic)} · missed ${fADM(toD(m.id.slice(0, 10)))}</div></div>
       <div class="dp-right">${status}${m.to ? `<button class="btn sm" data-act="dpOpen" data-v="${date}">Open day</button>` : ""}<button class="btn sm" data-act="dpUndo" data-id="${m.id}">Undo</button></div></div>`;
   }).join("");

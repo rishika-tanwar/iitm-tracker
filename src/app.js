@@ -95,7 +95,7 @@ const ACT = {
   dpResources: () => { U.dpRes = !U.dpRes; render(); },
   dpToday: () => {
     U.dpTab = "days"; U.dpSel = dpToday(); render();
-    if (U.dpSel !== TODAY_S) toast(TODAY < DP_FIRST ? `The sprint starts on ${fDM(DP_FIRST)}` : `The sprint ended on ${fDM(DP_LAST)}`);
+    if (U.dpSel !== dpDate()) toast(dpDate() < U.dpSel ? `The sprint starts on ${fDM(DP_FIRST)}` : `The sprint ended on ${fDM(DP_LAST)}`);
   },
   askResetSprint: () => openDlg("Reset the sprint plan?", `<p class="muted">This unticks every timeline, checklist item and Planner day, clears everything marked not done, and puts the original plan back. Your marks, notes and everything else stay as they are.</p>
     <button class="btn pri w" data-act="resetSprint" type="button">Reset to seed</button>`),
