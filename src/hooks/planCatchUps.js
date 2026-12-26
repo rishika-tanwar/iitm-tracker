@@ -1,5 +1,6 @@
 // Decides which coming slot each missed topic moves to.
-const START = { morning: "08:30", afternoon: "13:30", evening: "17:30", night: "21:30" };
+// The late slot is after midnight, so its hour counts on past 24.
+const START = { afternoon: "14:00", evening: "18:00", night: "21:30", late: "24:30" };
 const subjectOf = (title) => (/^(Maths|Stats|Python)/.exec(title) || [""])[0];
 const order = (id) => { const [date, time] = id.split("/"); return `${date} ${START[time]}`; };
 
@@ -13,7 +14,7 @@ export function neededFor(days, id, { oppe2Date, endTermDate }) {
 }
 export const hasStarted = (id, now) => order(id) <= now;
 
-// now is "YYYY-MM-DD HH:MM". Topics whose new slot has already started stay where they are;
+// now is "YYYY-MM-DD HH:MM", with hours past 24 after midnight (see dpNow). Topics whose new slot has already started stay where they are;
 // the rest are placed again, most urgent exam first, one per slot, on a later day than they were missed.
 export function planCatchUps(days, missed, examWindow, now) {
   const settled = missed.filter((m) => m.to && hasStarted(m.to, now) && m.to.slice(0, 10) > m.after);
